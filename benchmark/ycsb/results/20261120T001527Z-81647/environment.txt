@@ -1,0 +1,15 @@
+UTC run: 20261120T001527Z
+Git revision: ff225cdd9dbde4086278014d5b0a6e6f208cc294
+Coordinator: http://54.234.237.73:8080
+Region: us-east-1
+Shards: 2
+EC2 type: not verified; set INSTANCE_TYPE to the deployed application stack parameter
+Client OS: Darwin 25.6.0 arm64
+Java: openjdk version "21.0.10" 2026-01-20
+YCSB core: 0.17.0
+Table: ycsb_m2_20261120T001527Z_81647
+Record count: 1000
+Read operation count: 5000
+Client threads: 4
+Workload source SHA-256: 4168ddb59df9b4b6f0bc21ad2a0504661fec5a5a54d763d8d4f01a2c3f26c735
+Binding source SHA-256: 954eebaa3c06b755e3d75c083f0182048ea211ef1e7c7c254523e18861a9a2f0

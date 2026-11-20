@@ -3,3 +3,5 @@
 __pycache__/
 *.pyc
 dist/
+benchmark/ycsb/target/
+benchmark/ycsb/results/20261120T000934Z-81433/

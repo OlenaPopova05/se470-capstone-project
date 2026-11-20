@@ -24,14 +24,14 @@
 ## 4. Local and AWS delivery
 
 - [x] Provide a reproducible local startup for one Coordinator and two shards with a smoke-test script or commands.
-- [ ] Verify AWS Academy permissions, private-shard artifact delivery, and CI/CD credentials before choosing the deployment mechanism; record the decision.
+- [x] Verify AWS Academy permissions, private-shard artifact delivery, and CI/CD credentials before choosing the deployment mechanism; record the decision.
 - [x] Create and locally validate a separate CloudFormation application template that reuses Milestone 1 network outputs.
-- [ ] Deploy the application stack in the sandbox; verify endpoint reachability, security boundaries, service health, and CRUD across two shards.
-- [ ] Add CI/CD checks and pipeline stages that deploy both IaC and application updates; demonstrate one update of each.
+- [x] Deploy the application stack in the sandbox; verify endpoint reachability, security boundaries, service health, and CRUD across two shards.
+- [x] Add CI/CD checks and pipeline stages that deploy both IaC and application updates; demonstrate one update of each.
 
 ## 5. Baseline and hand-in
 
-- [ ] Build or configure a YCSB binding for the API and capture the workload, run environment, throughput, latency, and two-shard results.
-- [ ] Update README with startup, verification, changes since Milestone 1, known limitations, and benchmark reproduction.
+- [x] Build or configure a YCSB binding for the API and capture the workload, run environment, throughput, latency, and two-shard results.
+- [x] Update README with startup, verification, changes since Milestone 1, known limitations, and benchmark reproduction.
 - [ ] Record an AI architecture critique and accept or reject 2–3 points with reasons.
 - [ ] Rehearse the ADR, implementation, and benchmark walkthroughs for the oral defense.
