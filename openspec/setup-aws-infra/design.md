@@ -42,4 +42,4 @@ Use **AWS CloudFormation** for the infrastructure (ADR-001). Keep the **network 
 
 ## Decisions
 
-See `docs/adr/iac-tool.md`, `docs/adr/stack-layout.md`, and `docs/adr/cidr-addressing.md` in the repository.
+See `docs/adr/milestone-1/iac-tool.md`, `docs/adr/milestone-1/stack-layout.md`, and `docs/adr/milestone-1/cidr-addressing.md` in the repository.

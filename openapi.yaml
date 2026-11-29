@@ -3,7 +3,7 @@ openapi: 3.0.3
 
 info:
   title: Serverless Key-Value Store API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     REST API for a multi-table key-value store.
 
@@ -12,14 +12,17 @@ info:
     as a 4-byte unsigned big-endian integer. The hash is located
     on a consistent hashing ring with 100 virtual nodes per shard.
 
-    The same external API is used in single-node and sharded
-    deployments. Single-node records are stored in memory.
-    STORAGE_MODE selects single-node or sharded mode at startup.
-    In sharded mode, at least two shards must register before
-    record operations are accepted. New shard membership is
-    allowed only until the first successful record creation
-    or a CREATE whose result cannot be confirmed;
-    repeat registration with the same ID and address is allowed.
+    The external API is shared by the single-node, Milestone 2
+    sharded, and Milestone 3 replicated deployments. Single-node
+    records are in memory. Milestone 2 sharded mode uses the
+    registration and membership-lock rules below. Milestone 3
+    keeps logical shard ownership fixed, persists table definitions
+    and replica records, and uses one leader and two followers per
+    shard. In Milestone 3 the deployment-wide read quorum defaults
+    to R=3 with N=3 and W=1; R=1 and R=2 are weaker optional modes.
+    A successful write requires Kafka publication and durable leader
+    persistence. A failed or timed-out write can have an uncertain
+    outcome and must not be assumed rolled back.
 
 servers:
   - url: http://localhost:8080
@@ -78,6 +81,9 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
 
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /tables/{table_name}/records/{key}:
     parameters:
       - name: table_name
@@ -111,7 +117,10 @@ paths:
         The Coordinator hashes the length-prefixed UTF-8
         encoding of (table_name, key) to select the shard.
 
-        Returns 409 if the record already exists.
+        Returns 409 if the record already exists. In replicated mode,
+        only the owning leader accepts the write. It returns 201 after
+        Kafka publication and durable local persistence; a 503 after a
+        timeout does not prove that the mutation was rolled back.
 
       requestBody:
         required: true
@@ -161,8 +170,12 @@ paths:
       description: |
         Reads a record from a registered table by its key.
 
-        The Coordinator uses the table name and key
-        to locate the shard.
+        The Coordinator uses the table name and key to locate the
+        logical shard. In replicated mode it requests versioned state
+        from the configured read quorum in parallel and returns the
+        newest valid version. A newer tombstone yields 404. The
+        default R=3 needs all three valid replica responses; R=1 or
+        R=2 can return stale state.
 
       responses:
         '200':
@@ -205,7 +218,8 @@ paths:
         Returns 200 if present and 404 if the record
         or table is absent.
 
-        No response body is returned.
+        No response body is returned. In replicated mode EXISTS uses
+        the same version-aware read quorum as GET.
 
       responses:
         '200':
@@ -221,7 +235,7 @@ paths:
           description: Record or table does not exist (no response body)
 
         '503':
-          description: Shard is unavailable
+          description: Required shard or read quorum is unavailable (no response body)
 
     delete:
       tags:
@@ -234,7 +248,9 @@ paths:
         Returns 204 if the record was deleted or already absent.
         Returns 404 if the table does not exist.
 
-        No body on success.
+        No body on success. In replicated mode the leader publishes a
+        new versioned tombstone even when the key is already absent.
+        A 503 after a timeout does not prove that DELETE was rolled back.
 
       responses:
         '204':
@@ -257,13 +273,13 @@ paths:
   /internal/records/{table_name}/{key}:
     servers:
       - url: http://localhost:8081
-        description: Example shard address; use the address registered for the selected shard
+        description: Example shard address; use the selected shard or leader address
     description: |
-      Shard-local record operations called by the Coordinator.
-      The Coordinator verifies that the table is registered and
-      selects the shard before forwarding a request. The shard
-      stores records by (table_name, key) and does not manage
-      table definitions or calculate the hash ring.
+      Milestone 2 shard-local CRUD endpoints. The Coordinator checks
+      table registration before forwarding. In Milestone 3 only the
+      configured leader may accept PUT or DELETE at this path; the
+      Coordinator uses /internal/replica-records for version-aware reads.
+      Replica services do not own the table catalog or hash ring.
 
     parameters:
       - name: table_name
@@ -290,9 +306,11 @@ paths:
       summary: Create a record on a shard
       operationId: createShardRecord
       description: |
-        Stores a new record under (table_name, key).
-        Returns 409 without changing the stored value if
-        the record already exists.
+        Stores a new record under (table_name, key). Returns 409
+        without changing an existing active record. In replicated
+        mode the leader publishes a versioned event to Kafka before
+        durably applying it locally. A timed-out 503 may have an
+        uncertain outcome.
 
       requestBody:
         required: true
@@ -326,7 +344,9 @@ paths:
         - Internal API
       summary: Read a record from a shard
       operationId: readShardRecord
-      description: Reads a stored record by table name and key.
+      description: |
+        Legacy Milestone 2 shard-local read. Milestone 3 quorum reads
+        use /internal/replica-records/{table_name}/{key} instead.
 
       responses:
         '200':
@@ -355,7 +375,8 @@ paths:
       operationId: shardRecordExists
       description: |
         Returns 200 if the record exists and 404 if it does not.
-        No response body is returned.
+        No response body is returned. Milestone 3 quorum EXISTS uses
+        the versioned replica-state endpoint instead.
 
       responses:
         '200':
@@ -379,8 +400,10 @@ paths:
       summary: Delete a record from a shard
       operationId: deleteShardRecord
       description: |
-        Deletes the record if it exists. Returns 204 if the
-        record was deleted or was already absent.
+        Returns 204 if the record was deleted or already absent.
+        In replicated mode only the leader accepts DELETE and it
+        publishes a versioned tombstone before durable local apply.
+        A timed-out 503 may have an uncertain outcome.
 
       responses:
         '204':
@@ -399,10 +422,12 @@ paths:
     post:
       tags:
         - Internal API
-      summary: Register a shard
+      summary: Register a Milestone 2 physical shard
       operationId: registerShard
       description: |
-        Registers a physical shard with the Coordinator.
+        Registers a physical shard with the Milestone 2 Coordinator.
+        Milestone 3 uses /internal/replicas/register and fixed logical
+        shard membership instead.
 
         Each shard registers itself when it starts.
         The Coordinator adds 100 virtual nodes for
@@ -465,6 +490,191 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /internal/replicas/register:
+    post:
+      tags:
+        - Internal API
+      summary: Announce a configured Milestone 3 replica
+      operationId: registerReplica
+      description: |
+        Called by each replica on startup and periodically. The
+        Coordinator validates shard ID, replica ID, and role against
+        static topology. A successful announcement refreshes the
+        endpoint but does not prove the replica is ready. This route
+        shares the Coordinator's public HTTP port, so the application
+        also rejects a direct peer address outside the configured
+        private replica network. The advertised address must use the
+        same peer IP and a configured replica port; an external client
+        CIDR rule alone does not authorize registration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplicaRegistration'
+            example:
+              shard_id: shard-1
+              replica_id: shard-1-follower-1
+              role: follower
+              address: http://10.0.2.15:8081
+      responses:
+        '201':
+          description: Configured replica registered for the first time
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplicaRegistrationResponse'
+        '200':
+          description: Existing configured replica announcement refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplicaRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailure'
+        '403':
+          description: Caller is not from the configured private replica network
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /internal/replica-records/{table_name}/{key}:
+    servers:
+      - url: http://localhost:8081
+        description: Example Milestone 3 replica address
+    parameters:
+      - name: table_name
+        in: path
+        required: true
+        description: Registered logical table name
+        schema:
+          type: string
+          pattern: '^[A-Za-z][A-Za-z0-9_-]*$'
+      - name: key
+        in: path
+        required: true
+        description: Record key
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9_-]+$'
+    get:
+      tags:
+        - Internal API
+      summary: Read a versioned state from one replica
+      operationId: readReplicaState
+      description: |
+        Called by the Coordinator for both external GET and HEAD.
+        A healthy replica returns 200 for active, tombstone, and
+        unknown states; unknown is not an HTTP 404 because it must
+        count as a valid quorum response. A JSON null active value
+        is distinct from a tombstone. The Coordinator compares
+        versions across the selected replicas. In AWS only the
+        Coordinator security group may reach replica HTTP ports.
+      responses:
+        '200':
+          description: Valid local state, including tombstone or no known state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplicaRecordState'
+              examples:
+                activeNull:
+                  value:
+                    state: active
+                    version: 3
+                    event_id: 550e8400-e29b-41d4-a716-446655440000
+                    value: null
+                tombstone:
+                  value:
+                    state: deleted
+                    version: 4
+                    event_id: 550e8400-e29b-41d4-a716-446655440001
+                unknown:
+                  value:
+                    state: unknown
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailure'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /internal/repair:
+    servers:
+      - url: http://localhost:8081
+        description: Example Milestone 3 follower address
+    post:
+      tags:
+        - Internal API
+      summary: Copy a newer record state to a stale follower
+      operationId: repairFollowerRecord
+      description: |
+        Only a follower accepts a direct repair from the Coordinator.
+        AWS security groups restrict the replica HTTP port to the
+        Coordinator; local deployment restricts this internal path
+        to its application network. The follower compares and
+        conditionally stores the supplied state in one SQLite
+        transaction. Repair publishes no Kafka event and does not
+        advance the Kafka checkpoint. A 409 indicates a same-version
+        invariant conflict; an older repair is ignored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairRequest'
+      responses:
+        '200':
+          description: Repair applied or safely ignored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepairResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationFailure'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /ready:
+    get:
+      tags:
+        - Internal API
+      summary: Check Coordinator or replica readiness
+      operationId: readinessCheck
+      description: |
+        Distinct from /health liveness. A replica returns 200 only
+        after validating local storage and reaching its fixed startup
+        Kafka end-offset target; a leader must also reconcile pending
+        writes. A Coordinator returns 200 after loading its table
+        catalog and static ring. Coordinator readiness does not imply
+        that every replica can satisfy a particular request quorum.
+      responses:
+        '200':
+          description: Service is ready for its configured role
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+              example:
+                status: ready
+        '503':
+          description: Service is recovering or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+              example:
+                status: recovering
+
   /health:
     get:
       tags:
@@ -475,8 +685,9 @@ paths:
         Checks whether the service is running
         and able to respond to HTTP requests.
 
-        This endpoint does not guarantee that
-        all registered shards are available.
+        This endpoint does not guarantee that registered shards or
+        replicas are ready. Milestone 3 uses /ready for startup and
+        recovery readiness.
 
       responses:
         '200':
@@ -592,6 +803,162 @@ components:
           type: integer
           minimum: 1
 
+    ReplicaRegistration:
+      type: object
+      additionalProperties: false
+      required:
+        - shard_id
+        - replica_id
+        - role
+        - address
+      properties:
+        shard_id:
+          type: string
+          minLength: 1
+          description: Configured logical shard ID
+        replica_id:
+          type: string
+          minLength: 1
+          description: Stable replica identity within the logical shard
+        role:
+          type: string
+          enum:
+            - leader
+            - follower
+        address:
+          type: string
+          format: uri
+          description: Current private HTTP base URL; its host must match the direct peer IP
+
+    ReplicaRegistrationResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - shard_id
+        - replica_id
+        - status
+      properties:
+        shard_id:
+          type: string
+        replica_id:
+          type: string
+        status:
+          type: string
+          enum:
+            - registered
+            - refreshed
+
+    ReplicaRecordState:
+      oneOf:
+        - $ref: '#/components/schemas/ActiveReplicaState'
+        - $ref: '#/components/schemas/DeletedReplicaState'
+        - $ref: '#/components/schemas/UnknownReplicaState'
+
+    ActiveReplicaState:
+      type: object
+      additionalProperties: false
+      required:
+        - state
+        - version
+        - event_id
+        - value
+      properties:
+        state:
+          type: string
+          enum:
+            - active
+        version:
+          type: integer
+          minimum: 1
+        event_id:
+          type: string
+          format: uuid
+        value:
+          description: Any valid JSON value, including null
+
+    DeletedReplicaState:
+      type: object
+      additionalProperties: false
+      required:
+        - state
+        - version
+        - event_id
+      properties:
+        state:
+          type: string
+          enum:
+            - deleted
+        version:
+          type: integer
+          minimum: 1
+        event_id:
+          type: string
+          format: uuid
+
+    UnknownReplicaState:
+      type: object
+      additionalProperties: false
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum:
+            - unknown
+
+    RepairRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - table_name
+        - key
+        - value
+        - version
+        - event_id
+        - is_deleted
+      properties:
+        table_name:
+          type: string
+          pattern: '^[A-Za-z][A-Za-z0-9_-]*$'
+        key:
+          type: string
+          pattern: '^[A-Za-z0-9_-]+$'
+        value:
+          description: Full active JSON value, or null when is_deleted is true
+        version:
+          type: integer
+          minimum: 1
+        event_id:
+          type: string
+          format: uuid
+        is_deleted:
+          type: boolean
+
+    RepairResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - applied
+            - ignored
+
+    ReadinessResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ready
+            - recovering
+            - unavailable
+
     HealthResponse:
       type: object
       required:
@@ -685,14 +1052,24 @@ components:
             message: Resource already exists
 
     ServiceUnavailable:
-      description: Required shard or storage is unavailable
+      description: |
+        Required shard, replica quorum, Kafka publication, or storage
+        is unavailable. For a timed-out write, the response message
+        states that its outcome may be uncertain; 503 does not imply
+        the mutation was rolled back.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-          example:
-            error: service_unavailable
-            message: Required shard or storage is unavailable
+          examples:
+            quorumUnavailable:
+              value:
+                error: service_unavailable
+                message: Required read quorum is unavailable
+            uncertainWrite:
+              value:
+                error: service_unavailable
+                message: Write did not complete before the deadline; outcome may be uncertain
 
     TableNotFound:
       description: Table is not registered
