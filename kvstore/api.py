@@ -22,7 +22,13 @@ def configured_coordinator() -> Coordinator:
     topology_file = os.getenv("REPLICA_TOPOLOGY_FILE")
     if not catalog_path or not topology_file:
         raise ValueError("Replicated mode needs COORDINATOR_DB_PATH and REPLICA_TOPOLOGY_FILE")
-    return Coordinator(mode, catalog_path=catalog_path, topology=ReplicaTopology.from_file(topology_file))
+    repair_token = os.getenv("REPAIR_SHARED_TOKEN")
+    if not repair_token:
+        raise ValueError("Replicated mode needs REPAIR_SHARED_TOKEN")
+    return Coordinator(mode, catalog_path=catalog_path, topology=ReplicaTopology.from_file(topology_file),
+                       read_quorum=int(os.getenv("READ_QUORUM", "3")),
+                       repair_queue_capacity=int(os.getenv("REPAIR_QUEUE_CAPACITY", "128")),
+                       repair_token=repair_token)
 
 
 def create_app(coordinator: Coordinator | None = None) -> FastAPI:
@@ -34,6 +40,8 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     async def lifespan(_app: FastAPI):
         task: asyncio.Task[None] | None = None
         if service.mode == "replicated":
+            if service.repair is not None:
+                service.repair.start()
             async def monitor() -> None:
                 while True:
                     await asyncio.to_thread(service.refresh_replica_health)

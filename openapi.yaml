@@ -621,7 +621,15 @@ paths:
         conditionally stores the supplied state in one SQLite
         transaction. Repair publishes no Kafka event and does not
         advance the Kafka checkpoint. A 409 indicates a same-version
-        invariant conflict; an older repair is ignored.
+        invariant conflict; an older repair is ignored. The Coordinator
+        supplies the shared REPAIR_SHARED_TOKEN in X-Repair-Token.
+      parameters:
+        - in: header
+          name: X-Repair-Token
+          required: true
+          schema:
+            type: string
+          description: Shared Coordinator and follower repair authorization token
       requestBody:
         required: true
         content:
@@ -637,6 +645,8 @@ paths:
                 $ref: '#/components/schemas/RepairResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationFailure'
         '409':
@@ -1053,6 +1063,16 @@ components:
           example:
             error: conflict
             message: Resource already exists
+
+    Forbidden:
+      description: Internal repair authorization failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: forbidden
+            message: Coordinator repair authorization required
 
     ServiceUnavailable:
       description: |

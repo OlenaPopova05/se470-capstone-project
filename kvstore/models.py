@@ -49,3 +49,18 @@ class ReplicaRegistrationResponse(BaseModel):
     shard_id: str
     replica_id: str
     status: Literal["registered", "refreshed"]
+
+
+class RepairRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    table_name: str = Field(pattern=TABLE_NAME_PATTERN)
+    key: str = Field(pattern=r"^[A-Za-z0-9_-]+$")
+    value: Any
+    version: int = Field(ge=1)
+    event_id: str
+    is_deleted: bool
+
+
+class RepairResponse(BaseModel):
+    status: Literal["applied", "ignored"]

@@ -111,6 +111,49 @@ class SQLiteReplicaStore:
             return {"state": "deleted", "version": version, "event_id": event_id}
         return {"state": "active", "version": version, "event_id": event_id, "value": json.loads(value_json)}
 
+    def apply_repair(
+        self, *, table_name: str, key: str, value: Any, version: int,
+        event_id: str, is_deleted: bool,
+    ) -> Literal["applied", "ignored"]:
+        """Copy a newer state atomically without changing the Kafka checkpoint."""
+        if not table_name or not key or type(version) is not int or version < 1 or type(is_deleted) is not bool:
+            raise ValueError("Invalid repair identity or version")
+        try:
+            UUID(event_id)
+        except (ValueError, TypeError, AttributeError) as error:
+            raise ValueError("Event ID must be a UUID") from error
+        if is_deleted and value is not None:
+            raise ValueError("Deleted repair must not contain a value")
+        value_json = None if is_deleted else _json_text(value)
+        with self._lock:
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                row = self._db.execute(
+                    "SELECT value_json, version, event_id, is_deleted FROM records "
+                    "WHERE table_name=? AND record_key=?", (table_name, key),
+                ).fetchone()
+                if row is None or version > row[1]:
+                    self._db.execute(
+                        "INSERT INTO records (table_name, record_key, value_json, version, event_id, is_deleted) "
+                        "VALUES (?, ?, ?, ?, ?, ?) "
+                        "ON CONFLICT(table_name, record_key) DO UPDATE SET "
+                        "value_json=excluded.value_json, version=excluded.version, "
+                        "event_id=excluded.event_id, is_deleted=excluded.is_deleted",
+                        (table_name, key, value_json, version, event_id, int(is_deleted)),
+                    )
+                    result: Literal["applied", "ignored"] = "applied"
+                elif version < row[1] or (row[2] == event_id and row[3] == int(is_deleted)
+                                             and row[0] == value_json):
+                    result = "ignored"
+                else:
+                    raise VersionConflict(f"Conflicting version {version} for ({table_name}, {key})")
+                self._db.execute("COMMIT")
+                return result
+            except Exception:
+                if self._db.in_transaction:
+                    self._db.execute("ROLLBACK")
+                raise
+
     def next_offset(self, topic: str, partition: int = 0) -> int:
         with self._lock:
             row = self._db.execute(

@@ -35,11 +35,11 @@ Complete these groups in order. Each group should leave a reviewable behavior be
 
 ## 5. Quorum reads and Read Repair
 
-- [ ] Add internal versioned read and EXISTS responses that distinguish active state, tombstone, and no known state.
-- [ ] Implement default parallel R = 3 reads from all three replicas, highest-version selection, equal-version conflict detection, and explicit failure when fewer than three valid responses arrive; verify R + W > N for N = 3, W = 1, R = 3.
-- [ ] Add configurable R = 1 and R = 2 modes with round-robin replica or pair selection and clear weaker-consistency documentation; verify repeated reads distribute evenly across all eligible replicas.
-- [ ] Add a bounded asynchronous repair queue and internal follower-only repair endpoint with atomic version checks and no Kafka checkpoint change.
-- [ ] Verify reads during follower lag and outage, an ahead-of-leader follower, `null` values, tombstones, queue overflow, and repair followed by ordinary Kafka replay.
+- [x] Add internal versioned read and EXISTS responses that distinguish active state, tombstone, and no known state.
+- [x] Implement default parallel R = 3 reads from all three replicas, highest-version selection, equal-version conflict detection, and explicit failure when fewer than three valid responses arrive; verify R + W > N for N = 3, W = 1, R = 3.
+- [x] Add configurable R = 1 and R = 2 modes with round-robin replica or pair selection and clear weaker-consistency documentation; verify repeated reads distribute evenly across all eligible replicas.
+- [x] Add a bounded asynchronous repair queue and internal follower-only repair endpoint with atomic version checks and no Kafka checkpoint change.
+- [x] Verify reads during follower lag and outage, an ahead-of-leader follower, `null` values, tombstones, queue overflow, and repair followed by ordinary Kafka replay.
 
 ## 6. AWS delivery and hand-in
 

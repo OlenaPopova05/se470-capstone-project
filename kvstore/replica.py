@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import hmac
 import logging
 import os
 import random
@@ -13,15 +14,15 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request as URLRequest, urlopen
 
 import uvicorn
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
 
 from kvstore.coordinator import APIError, Coordinator
 from kvstore.follower import FollowerConsumer
 from kvstore.kafka_log import KafkaLog, LogUnavailable
 from kvstore.leader import LeaderWriter
-from kvstore.models import CreateRecordRequest, Record
-from kvstore.sqlite_store import SQLiteReplicaStore
+from kvstore.models import CreateRecordRequest, Record, RepairRequest, RepairResponse
+from kvstore.sqlite_store import SQLiteReplicaStore, VersionConflict
 
 
 LOG = logging.getLogger(__name__)
@@ -89,6 +90,7 @@ def create_replica_app(
     registration_interval: float = 10.0,
     kafka_bootstrap_servers: str | None = None,
     log: KafkaLog | None = None,
+    repair_token: str | None = None,
 ) -> FastAPI:
     if any(not value.strip() for value in (shard_id, replica_id, address, coordinator_url)):
         raise ValueError("Replica identity, address, and Coordinator URL are required")
@@ -164,6 +166,22 @@ def create_replica_app(
             raise APIError(503, "service_unavailable", "Replica is recovering")
         return service.store.get_state(table_name, key)
 
+    @app.post("/internal/repair", response_model=RepairResponse)
+    def repair_record(body: RepairRequest, x_repair_token: str | None = Header(default=None)) -> dict[str, str]:
+        if role != "follower":
+            raise APIError(409, "conflict", "Only a follower accepts Read Repair")
+        if not repair_token or not x_repair_token or not hmac.compare_digest(x_repair_token, repair_token):
+            raise APIError(403, "forbidden", "Coordinator repair authorization required")
+        if not service.ready:
+            raise APIError(503, "service_unavailable", "Replica is recovering")
+        try:
+            status = service.store.apply_repair(**body.model_dump())
+        except VersionConflict as error:
+            raise APIError(409, "conflict", "Conflicting replica version") from error
+        except ValueError as error:
+            raise APIError(400, "bad_request", str(error)) from error
+        return {"status": status}
+
     @app.put("/internal/records/{table_name}/{key}", status_code=201, response_model=Record)
     def create_record(table_name: str, key: str, body: CreateRecordRequest) -> dict[str, Any]:
         Coordinator._check_table_name(table_name)
@@ -212,11 +230,15 @@ def main() -> None:
     kafka_bootstrap_servers = os.getenv("KAFKA_BOOTSTRAP_SERVERS")
     if not kafka_bootstrap_servers:
         raise SystemExit("KAFKA_BOOTSTRAP_SERVERS is required")
+    repair_token = os.getenv("REPAIR_SHARED_TOKEN")
+    if role == "follower" and not repair_token:
+        raise SystemExit("Follower requires REPAIR_SHARED_TOKEN")
     uvicorn.run(
         create_replica_app(
             shard_id=shard_id, replica_id=replica_id, role=role, address=address,
             coordinator_url=coordinator_url, db_path=db_path, registration_interval=interval,
             kafka_bootstrap_servers=kafka_bootstrap_servers,
+            repair_token=repair_token,
         ),
         host=host,
         port=port,
