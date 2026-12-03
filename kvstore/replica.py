@@ -16,6 +16,9 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from kvstore.coordinator import APIError, Coordinator
+from kvstore.kafka_log import KafkaLog, LogUnavailable
+from kvstore.leader import LeaderWriter
+from kvstore.models import CreateRecordRequest, Record
 from kvstore.sqlite_store import SQLiteReplicaStore
 
 
@@ -53,10 +56,18 @@ def register_replica(
 
 
 class ReplicaService:
-    def __init__(self, store: SQLiteReplicaStore) -> None:
+    def __init__(self, store: SQLiteReplicaStore, writer: LeaderWriter | None = None) -> None:
         self.store = store
-        # Kafka catch-up in the next module will move this to READY.
-        self.ready = False
+        self.writer = writer
+        self._ready = False
+
+    @property
+    def ready(self) -> bool:
+        return self.writer.ready if self.writer is not None else self._ready
+
+    @ready.setter
+    def ready(self, value: bool) -> None:
+        self._ready = value
 
 
 def create_replica_app(
@@ -68,12 +79,18 @@ def create_replica_app(
     coordinator_url: str,
     db_path: str | Path,
     registration_interval: float = 10.0,
+    kafka_bootstrap_servers: str | None = None,
+    log: KafkaLog | None = None,
 ) -> FastAPI:
     if any(not value.strip() for value in (shard_id, replica_id, address, coordinator_url)):
         raise ValueError("Replica identity, address, and Coordinator URL are required")
     if role not in ("leader", "follower") or registration_interval <= 0:
         raise ValueError("Invalid replica role or registration interval")
-    service = ReplicaService(SQLiteReplicaStore(db_path))
+    store = SQLiteReplicaStore(db_path)
+    event_log = log or (KafkaLog(kafka_bootstrap_servers, shard_id, replica_id, leader=True)
+                        if role == "leader" and kafka_bootstrap_servers else None)
+    writer = LeaderWriter(shard_id, store, event_log) if role == "leader" and event_log else None
+    service = ReplicaService(store, writer)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -91,13 +108,30 @@ def create_replica_app(
                     consecutive_failures = 0
                 await asyncio.sleep(registration_delay(registration_interval, consecutive_failures))
 
+        async def recover_leader() -> None:
+            assert writer is not None
+            while True:
+                if not writer.ready:
+                    try:
+                        await asyncio.to_thread(writer.recover)
+                    except (LogUnavailable, ValueError, RuntimeError) as error:
+                        LOG.warning("Leader recovery retry: %s", error)
+                await asyncio.sleep(5)
+
         task = asyncio.create_task(announce())
+        recovery_task = asyncio.create_task(recover_leader()) if writer is not None else None
         try:
             yield
         finally:
             task.cancel()
             with suppress(asyncio.CancelledError):
                 await task
+            if recovery_task is not None:
+                recovery_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await recovery_task
+            if event_log is not None:
+                await asyncio.to_thread(event_log.close)
             service.store.close()
 
     app = FastAPI(title="Replicated Shard API", version="1.1.0", lifespan=lifespan)
@@ -114,6 +148,23 @@ def create_replica_app(
         if not service.ready:
             raise APIError(503, "service_unavailable", "Replica is recovering")
         return service.store.get_state(table_name, key)
+
+    @app.put("/internal/records/{table_name}/{key}", status_code=201, response_model=Record)
+    def create_record(table_name: str, key: str, body: CreateRecordRequest) -> dict[str, Any]:
+        Coordinator._check_table_name(table_name)
+        Coordinator._check_key(key)
+        if writer is None:
+            raise APIError(409, "conflict", "Only a configured shard leader accepts writes")
+        return writer.create(table_name, key, body.value)
+
+    @app.delete("/internal/records/{table_name}/{key}", status_code=204)
+    def delete_record(table_name: str, key: str) -> Response:
+        Coordinator._check_table_name(table_name)
+        Coordinator._check_key(key)
+        if writer is None:
+            raise APIError(409, "conflict", "Only a configured shard leader accepts writes")
+        writer.delete(table_name, key)
+        return Response(status_code=204)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -141,10 +192,14 @@ def main() -> None:
     address = os.getenv("REPLICA_ADDRESS", f"http://127.0.0.1:{port}")
     coordinator_url = os.getenv("COORDINATOR_URL", "http://127.0.0.1:8080")
     interval = float(os.getenv("REGISTRATION_INTERVAL", "10"))
+    kafka_bootstrap_servers = os.getenv("KAFKA_BOOTSTRAP_SERVERS")
+    if not kafka_bootstrap_servers:
+        raise SystemExit("KAFKA_BOOTSTRAP_SERVERS is required")
     uvicorn.run(
         create_replica_app(
             shard_id=shard_id, replica_id=replica_id, role=role, address=address,
             coordinator_url=coordinator_url, db_path=db_path, registration_interval=interval,
+            kafka_bootstrap_servers=kafka_bootstrap_servers,
         ),
         host=host,
         port=port,

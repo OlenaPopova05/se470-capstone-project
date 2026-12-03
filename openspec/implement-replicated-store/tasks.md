@@ -19,11 +19,11 @@ Complete these groups in order. Each group should leave a reviewable behavior be
 
 ## 3. Kafka log and leader write path
 
-- [ ] Provide a reproducible local single-broker Kafka setup and create one single-partition `{shard_id}.events` topic per logical shard with the accepted retention and producer settings.
-- [ ] Implement and validate the versioned JSON event schema and length-prefixed record message key.
-- [ ] Serialize leader writes per logical shard, publish Kafka first, then durably apply and checkpoint in SQLite before returning success; do not wait for followers.
-- [ ] Handle publication timeouts and uncertain outcomes without reusing an event ID or version; replay published but locally unapplied events before accepting further writes.
-- [ ] Verify duplicate internal sends, concurrent client requests, Kafka unavailability, and the point at which success is returned.
+- [x] Provide a reproducible local single-broker Kafka setup and create one single-partition `{shard_id}.events` topic per logical shard with the accepted retention and producer settings.
+- [x] Implement and validate the versioned JSON event schema and length-prefixed record message key.
+- [x] Serialize leader writes per logical shard, publish Kafka first, then durably apply and checkpoint in SQLite before returning success; do not wait for followers.
+- [x] Handle publication timeouts and uncertain outcomes without reusing an event ID or version; replay published but locally unapplied events before accepting further writes.
+- [x] Verify duplicate internal sends, concurrent client requests, Kafka unavailability, and the point at which success is returned.
 
 ## 4. Follower consumption and recovery
 

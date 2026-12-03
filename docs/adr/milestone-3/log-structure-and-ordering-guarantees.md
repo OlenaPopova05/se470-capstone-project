@@ -35,6 +35,8 @@ Each shard leader uses **one active application writer process and a shard-level
 
 If publication times out or its outcome is uncertain, internal retries preserve the original event ID, version, and payload. The leader blocks new version allocation until the outstanding producer operation has been resolved and its local state reconciled with Kafka. Merely failing to find the event in the log at one moment is insufficient while an earlier send may still complete. If Kafka accepted an event but local persistence failed, the leader replays the event before continuing writes. It also finishes initial replay before accepting writes after restart. A client timeout does not imply rollback.
 
+To preserve that identity across a process restart, the leader stores at most one unresolved publication event in its SQLite database before sending it. This entry does not change the visible record or make a version readable. Applying the event and clearing the entry happen in the same local transaction. Recovery first replays Kafka; if the event is still unresolved, it republishes the exact same event and replays through its confirmed offset. Duplicate copies are safe under the version and event-ID rule. This single-operation recovery fence is not a general queued transactional outbox.
+
 These rules prioritize a simple, inspectable ordering model over maximum per-shard write throughput. Per-key locks or a queue may be reconsidered after benchmarking.
 
 ## Guarantees and Consequences

@@ -7,6 +7,8 @@ from threading import RLock
 from typing import Any, Literal
 from uuid import UUID
 
+from kvstore.event import MutationEvent
+
 
 class ReplicaStateError(RuntimeError):
     """A replica database or mutation cannot be used safely."""
@@ -77,6 +79,11 @@ class SQLiteReplicaStore:
                         PRIMARY KEY (topic, partition_id)
                     );
                 """)
+            self._db.execute(
+                "CREATE TABLE IF NOT EXISTS pending_publication ("
+                "id INTEGER PRIMARY KEY CHECK (id = 1), event_id TEXT NOT NULL, payload BLOB NOT NULL)"
+            )
+            self._db.execute("SELECT event_id, payload FROM pending_publication LIMIT 0")
         except (sqlite3.DatabaseError, OSError) as error:
             if hasattr(self, "_db"):
                 self._db.close()
@@ -111,6 +118,31 @@ class SQLiteReplicaStore:
                 (topic, partition),
             ).fetchone()
         return 0 if row is None else row[0]
+
+    def pending_event(self) -> MutationEvent | None:
+        with self._lock:
+            row = self._db.execute("SELECT payload FROM pending_publication WHERE id=1").fetchone()
+        return MutationEvent.from_bytes(row[0]) if row else None
+
+    def stage_event(self, event: MutationEvent) -> None:
+        """Persist the one unresolved publication without changing visible record state."""
+        payload = event.to_bytes()
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                row = self._db.execute("SELECT payload FROM pending_publication WHERE id=1").fetchone()
+                if row is not None and row[0] != payload:
+                    raise ReplicaStateError("Another publication is unresolved")
+                if row is None:
+                    self._db.execute(
+                        "INSERT INTO pending_publication (id, event_id, payload) VALUES (1, ?, ?)",
+                        (event.event_id, payload),
+                    )
+                self._db.execute("COMMIT")
+            except Exception:
+                if self._db.in_transaction:
+                    self._db.execute("ROLLBACK")
+                raise
 
     def apply_event(
         self,
@@ -176,6 +208,7 @@ class SQLiteReplicaStore:
                     "ON CONFLICT(topic, partition_id) DO UPDATE SET next_offset=excluded.next_offset",
                     (topic, partition, offset + 1),
                 )
+                self._db.execute("DELETE FROM pending_publication WHERE event_id=?", (event_id,))
                 self._db.execute("COMMIT")
                 return result
             except Exception:

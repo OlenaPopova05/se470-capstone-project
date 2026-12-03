@@ -24,6 +24,8 @@ Each mutation event SHALL be JSON containing `schema_version`, UUID `event_id`, 
 
 For each logical shard, one active leader writer SHALL serialize validation, per-key version allocation, Kafka publication, durable local SQLite application, and checkpoint advancement. The first mutation of a key SHALL have version 1; every later distinct mutation, including DELETE and recreation, SHALL increment its version by one. Internal retries of the same mutation SHALL reuse its event ID, version, and payload. The leader SHALL return successful CREATE or DELETE only after confirmed Kafka publication and its own durable SQLite commit. It SHALL NOT wait for a follower acknowledgement or count a Kafka broker ACK as an application replica vote.
 
+The leader SHALL durably retain the identity and payload of its single unresolved publication before sending it to Kafka. It SHALL clear this local recovery entry atomically when applying the event and advancing its checkpoint. On recovery, it SHALL replay available Kafka history first; if the event remains unresolved, it SHALL republish that same event and replay through its confirmed offset before allocating a new version. This recovery entry is not visible record state or a general mutation queue.
+
 #### Scenario: Kafka publication fails
 - **WHEN** Kafka cannot confirm a mutation before the write deadline
 - **THEN** the write returns `503` with an error indicating that its outcome may be uncertain; no lower write condition is substituted.

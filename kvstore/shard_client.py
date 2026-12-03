@@ -14,8 +14,9 @@ class StoreUnavailable(Exception):
 
 
 class HTTPRecordStore:
-    def __init__(self, address: str) -> None:
+    def __init__(self, address: str, timeout: float = 3) -> None:
         self.address = address.rstrip("/")
+        self.timeout = timeout
 
     def _request(self, method: str, table_name: str, key: str, value: Any = None) -> tuple[int, bytes]:
         url = f"{self.address}/internal/records/{table_name}/{key}"
@@ -23,7 +24,7 @@ class HTTPRecordStore:
         headers = {"Content-Type": "application/json"} if body is not None else {}
         request = Request(url, data=body, headers=headers, method=method)
         try:
-            with urlopen(request, timeout=3) as response:
+            with urlopen(request, timeout=self.timeout) as response:
                 return response.status, response.read()
         except HTTPError as error:
             return error.code, error.read()
@@ -41,11 +42,16 @@ class HTTPRecordStore:
         return record["value"]
 
     def create(self, table_name: str, key: str, value: Any) -> Any:
-        status, body = self._request("PUT", table_name, key, value)
+        try:
+            status, body = self._request("PUT", table_name, key, value)
+        except StoreUnavailable as error:
+            raise StoreUnavailable("Write did not complete; outcome may be uncertain") from error
         if status == 201:
             return self._record_value(body, table_name, key)
         if status == 409:
             raise RecordAlreadyExists
+        if status == 503:
+            raise StoreUnavailable("Write did not complete; outcome may be uncertain")
         raise StoreUnavailable(f"Selected shard returned {status}")
 
     def read(self, table_name: str, key: str) -> Any:
@@ -63,6 +69,11 @@ class HTTPRecordStore:
         raise StoreUnavailable(f"Selected shard returned {status}")
 
     def delete(self, table_name: str, key: str) -> None:
-        status, _ = self._request("DELETE", table_name, key)
+        try:
+            status, _ = self._request("DELETE", table_name, key)
+        except StoreUnavailable as error:
+            raise StoreUnavailable("Write did not complete; outcome may be uncertain") from error
+        if status == 503:
+            raise StoreUnavailable("Write did not complete; outcome may be uncertain")
         if status != 204:
             raise StoreUnavailable(f"Selected shard returned {status}")

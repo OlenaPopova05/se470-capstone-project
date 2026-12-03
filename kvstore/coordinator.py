@@ -237,7 +237,7 @@ class Coordinator:
             self._ring = ConsistentHashRing(self.shards)
             return {"shard_id": shard_id, "status": "registered", "virtual_nodes": VIRTUAL_NODES_PER_SHARD}
 
-    def _record_store(self, table_name: Any, key: Any) -> tuple[str, str, RecordStore]:
+    def _record_store(self, table_name: Any, key: Any, *, write: bool = False) -> tuple[str, str, RecordStore]:
         table_name = self._check_table_name(table_name)
         key = self._check_key(key)
         with self._table_lock:
@@ -246,7 +246,14 @@ class Coordinator:
         if self.store is not None:
             return table_name, key, self.store
         if self.mode == "replicated":
-            raise APIError(503, "service_unavailable", "Replicated write and quorum paths are not active yet")
+            if not write or self.topology is None:
+                raise APIError(503, "service_unavailable", "Quorum read path is not active yet")
+            shard_id = self.topology.owner(table_name, key)
+            leader = self.topology.leader(shard_id)
+            addresses = dict(self.ready_replicas(shard_id))
+            if leader.replica_id not in addresses:
+                raise APIError(503, "service_unavailable", "Shard leader is not ready")
+            return table_name, key, HTTPRecordStore(addresses[leader.replica_id], timeout=8)
         with self._ring_lock:
             if len(self.shards) < 2:
                 raise APIError(503, "service_unavailable", "At least two shards are required")
@@ -262,7 +269,7 @@ class Coordinator:
         return self._create_record(table_name, key, body)
 
     def _create_record(self, table_name: Any, key: Any, body: Any) -> dict[str, Any]:
-        table_name, key, store = self._record_store(table_name, key)
+        table_name, key, store = self._record_store(table_name, key, write=True)
         if not isinstance(body, dict) or "value" not in body:
             raise APIError(400, "bad_request", "Expected a JSON object containing value")
         if not is_json_value(body["value"]):
@@ -300,7 +307,7 @@ class Coordinator:
             raise APIError(503, "service_unavailable", str(error)) from error
 
     def delete_record(self, table_name: Any, key: Any) -> None:
-        table_name, key, store = self._record_store(table_name, key)
+        table_name, key, store = self._record_store(table_name, key, write=True)
         try:
             store.delete(table_name, key)
         except StoreUnavailable as error:
