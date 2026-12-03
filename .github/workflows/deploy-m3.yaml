@@ -217,6 +217,9 @@ jobs:
                 ready=true
                 break
               fi
+              if (( attempt % 6 == 0 )); then
+                echo "$shard quorum read attempt $attempt/60: ${response:-no HTTP response}" >&2
+              fi
               sleep 5
             done
             if [[ "$ready" != true ]]; then
