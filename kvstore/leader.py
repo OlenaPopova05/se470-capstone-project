@@ -78,7 +78,5 @@ class LeaderWriter:
         with self._lock:
             self._require_ready()
             state = self.store.get_state(table_name, key)
-            if state["state"] != "active":
-                return
             self._write(MutationEvent.new(self.shard_id, "DELETE", table_name, key, None,
-                                          state["version"] + 1))
+                                          state.get("version", 0) + 1))

@@ -27,11 +27,11 @@ Complete these groups in order. Each group should leave a reviewable behavior be
 
 ## 4. Follower consumption and recovery
 
-- [ ] Give each follower a stable independent consumer group and sequentially apply only its logical shard's log with version and event-ID checks.
-- [ ] Atomically advance local checkpoints for valid applied, duplicate, and outdated events; stop and surface an invalid event or same-version conflict without advancing the checkpoint.
-- [ ] Implement startup validation and a fixed end-offset catch-up target before READY; make the leader reconcile before writes.
-- [ ] Verify restart resumes from the local checkpoint and replays only the missing offset range; also verify full replay after local database loss, explicit failure when required Kafka history is missing, and correct behavior when a follower lags.
-- [ ] Verify permanent tombstones, repeated DELETE, recreation, and no resurrection by an older event.
+- [x] Give each follower a stable independent consumer group and sequentially apply only its logical shard's log with version and event-ID checks.
+- [x] Atomically advance local checkpoints for valid applied, duplicate, and outdated events; stop and surface an invalid event or same-version conflict without advancing the checkpoint.
+- [x] Implement startup validation and a fixed end-offset catch-up target before READY; make the leader reconcile before writes.
+- [x] Verify restart resumes from the local checkpoint and replays only the missing offset range; also verify full replay after local database loss, explicit failure when required Kafka history is missing, and correct behavior when a follower lags.
+- [x] Verify permanent tombstones, repeated DELETE, recreation, and no resurrection by an older event.
 
 ## 5. Quorum reads and Read Repair
 

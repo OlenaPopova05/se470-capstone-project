@@ -2,7 +2,8 @@
 
 import time
 from dataclasses import dataclass
-from typing import Iterator
+from threading import Event
+from typing import Callable, Iterator
 
 from confluent_kafka import Consumer, KafkaException, Producer, TopicPartition
 
@@ -15,6 +16,14 @@ class LogUnavailable(RuntimeError):
 
 class PublicationUncertain(LogUnavailable):
     """The caller cannot conclude whether Kafka accepted this mutation."""
+
+
+class MissingHistory(LogUnavailable):
+    """The local checkpoint cannot be reconstructed from retained Kafka data."""
+
+
+class InvalidLogEvent(LogUnavailable):
+    """A mutation or log position violates the replication contract."""
 
 
 @dataclass(frozen=True)
@@ -30,7 +39,9 @@ class KafkaLog:
             "bootstrap.servers": bootstrap_servers,
             "group.id": f"{shard_id}.{replica_id}.replay",
             "enable.auto.commit": False,
+            "enable.auto.offset.store": False,
             "auto.offset.reset": "error",
+            "group.protocol": "classic",
         }
         self._producer = Producer({
             "bootstrap.servers": bootstrap_servers,
@@ -44,15 +55,28 @@ class KafkaLog:
     def end_offset(self) -> tuple[int, int]:
         consumer = Consumer(self._consumer_config)
         try:
-            low, high = consumer.get_watermark_offsets(TopicPartition(self.topic, 0), timeout=5,
-                                                       cached=False)
-            return low, high
+            offsets = consumer.get_watermark_offsets(TopicPartition(self.topic, 0), timeout=5,
+                                                     cached=False)
+            if offsets is None:
+                raise LogUnavailable("Timed out reading Kafka topic offsets")
+            return offsets
         except KafkaException as error:
             raise LogUnavailable("Cannot read Kafka topic offsets") from error
         finally:
             consumer.close()
 
-    def read_range(self, start: int, stop: int) -> Iterator[LogEntry]:
+    def _entry(self, message: object, expected: int) -> LogEntry:
+        if message.topic() != self.topic or message.partition() != 0 or message.offset() != expected:
+            raise InvalidLogEvent("Kafka replay returned an unexpected log position")
+        try:
+            event = MutationEvent.from_bytes(message.value())
+        except ValueError as error:
+            raise InvalidLogEvent("Invalid mutation in Kafka log") from error
+        if event.topic != self.topic or message.key() != event.message_key:
+            raise InvalidLogEvent("Kafka mutation identity does not match its topic or key")
+        return LogEntry(expected, event)
+
+    def read_range(self, start: int, stop: int, stop_event: Event | None = None) -> Iterator[LogEntry]:
         if start >= stop:
             return
         consumer = Consumer(self._consumer_config)
@@ -61,6 +85,8 @@ class KafkaLog:
             expected = start
             deadline = time.monotonic() + 15
             while expected < stop:
+                if stop_event is not None and stop_event.is_set():
+                    return
                 message = consumer.poll(min(1, max(deadline - time.monotonic(), 0)))
                 if message is None:
                     if time.monotonic() >= deadline:
@@ -68,19 +94,39 @@ class KafkaLog:
                     continue
                 if message.error():
                     raise LogUnavailable(f"Kafka replay error: {message.error()}")
-                if message.topic() != self.topic or message.partition() != 0 or message.offset() != expected:
-                    raise LogUnavailable("Kafka replay returned an unexpected log position")
-                try:
-                    event = MutationEvent.from_bytes(message.value())
-                except ValueError as error:
-                    raise LogUnavailable("Invalid mutation in Kafka log") from error
-                if event.topic != self.topic or message.key() != event.message_key:
-                    raise LogUnavailable("Kafka mutation identity does not match its topic or key")
-                yield LogEntry(expected, event)
+                yield self._entry(message, expected)
                 expected += 1
                 deadline = time.monotonic() + 15
         except KafkaException as error:
             raise LogUnavailable("Cannot replay Kafka history") from error
+        finally:
+            consumer.close()
+
+    def stream_from(self, start: int, stop_event: Event,
+                    checkpoint: Callable[[], int] | None = None) -> Iterator[LogEntry]:
+        """Join this replica's group and read from SQLite, including after rebalance."""
+        consumer = Consumer(self._consumer_config)
+        try:
+            expected = start
+
+            def on_assign(member: Consumer, partitions: list[TopicPartition]) -> None:
+                nonlocal expected
+                if len(partitions) != 1 or partitions[0].topic != self.topic or partitions[0].partition != 0:
+                    raise InvalidLogEvent("Follower received an unexpected partition assignment")
+                expected = checkpoint() if checkpoint is not None else expected
+                member.assign([TopicPartition(self.topic, 0, expected)])
+
+            consumer.subscribe([self.topic], on_assign=on_assign)
+            while not stop_event.is_set():
+                message = consumer.poll(0.5)
+                if message is None:
+                    continue
+                if message.error():
+                    raise LogUnavailable(f"Kafka follower error: {message.error()}")
+                yield self._entry(message, expected)
+                expected += 1
+        except KafkaException as error:
+            raise LogUnavailable("Cannot follow Kafka history") from error
         finally:
             consumer.close()
 

@@ -667,7 +667,7 @@ paths:
               example:
                 status: ready
         '503':
-          description: Service is recovering or unavailable
+          description: Service is recovering or unavailable; a follower recovery failure includes a reason
           content:
             application/json:
               schema:
@@ -958,6 +958,9 @@ components:
             - ready
             - recovering
             - unavailable
+        reason:
+          type: string
+          description: Present when a follower cannot recover or process its log.
 
     HealthResponse:
       type: object

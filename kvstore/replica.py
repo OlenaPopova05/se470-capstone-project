@@ -7,6 +7,7 @@ import os
 import random
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
+from threading import Event
 from typing import Any, Literal
 from urllib.error import HTTPError, URLError
 from urllib.request import Request as URLRequest, urlopen
@@ -16,6 +17,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from kvstore.coordinator import APIError, Coordinator
+from kvstore.follower import FollowerConsumer
 from kvstore.kafka_log import KafkaLog, LogUnavailable
 from kvstore.leader import LeaderWriter
 from kvstore.models import CreateRecordRequest, Record
@@ -56,14 +58,20 @@ def register_replica(
 
 
 class ReplicaService:
-    def __init__(self, store: SQLiteReplicaStore, writer: LeaderWriter | None = None) -> None:
+    def __init__(self, store: SQLiteReplicaStore, writer: LeaderWriter | None = None,
+                 follower: FollowerConsumer | None = None) -> None:
         self.store = store
         self.writer = writer
+        self.follower = follower
         self._ready = False
 
     @property
     def ready(self) -> bool:
-        return self.writer.ready if self.writer is not None else self._ready
+        if self.writer is not None:
+            return self.writer.ready
+        if self.follower is not None:
+            return self.follower.ready
+        return self._ready
 
     @ready.setter
     def ready(self, value: bool) -> None:
@@ -87,10 +95,12 @@ def create_replica_app(
     if role not in ("leader", "follower") or registration_interval <= 0:
         raise ValueError("Invalid replica role or registration interval")
     store = SQLiteReplicaStore(db_path)
-    event_log = log or (KafkaLog(kafka_bootstrap_servers, shard_id, replica_id, leader=True)
-                        if role == "leader" and kafka_bootstrap_servers else None)
+    event_log = log if log is not None else (KafkaLog(kafka_bootstrap_servers, shard_id, replica_id,
+                                                      leader=role == "leader")
+                                              if kafka_bootstrap_servers else None)
     writer = LeaderWriter(shard_id, store, event_log) if role == "leader" and event_log else None
-    service = ReplicaService(store, writer)
+    follower = FollowerConsumer(shard_id, store, event_log) if role == "follower" and event_log else None
+    service = ReplicaService(store, writer, follower)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -118,8 +128,10 @@ def create_replica_app(
                         LOG.warning("Leader recovery retry: %s", error)
                 await asyncio.sleep(5)
 
+        follower_stop = Event()
         task = asyncio.create_task(announce())
         recovery_task = asyncio.create_task(recover_leader()) if writer is not None else None
+        follower_task = asyncio.create_task(asyncio.to_thread(follower.run, follower_stop)) if follower else None
         try:
             yield
         finally:
@@ -130,6 +142,9 @@ def create_replica_app(
                 recovery_task.cancel()
                 with suppress(asyncio.CancelledError):
                     await recovery_task
+            if follower_task is not None:
+                follower_stop.set()
+                await follower_task
             if event_log is not None:
                 await asyncio.to_thread(event_log.close)
             service.store.close()
@@ -174,6 +189,8 @@ def create_replica_app(
     def ready(response: Response) -> dict[str, str]:
         if not service.ready:
             response.status_code = 503
+            if follower is not None and follower.failure is not None:
+                return {"status": "unavailable", "reason": follower.failure}
             return {"status": "recovering"}
         return {"status": "ready"}
 
