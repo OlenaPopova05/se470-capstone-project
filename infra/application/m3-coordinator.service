@@ -1,0 +1,18 @@
+[Unit]
+Description=Milestone 3 key-value Coordinator
+Requires=kvstore-m3-refresh.service
+After=network-online.target kvstore-m3-refresh.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kvstore
+Group=kvstore
+WorkingDirectory=/opt/kvstore
+EnvironmentFile=/etc/kvstore-m3/coordinator.env
+ExecStart=/opt/kvstore/.venv/bin/python -m kvstore
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

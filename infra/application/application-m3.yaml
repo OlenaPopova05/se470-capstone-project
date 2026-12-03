@@ -1,0 +1,424 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Milestone 3 Coordinator, six replicas on three private hosts, and one private Kafka broker
+
+Parameters:
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: AWS Academy-approved Amazon Linux 2023 x86_64 AMI
+  RootDeviceName:
+    Type: String
+    Default: /dev/xvda
+    Description: Root device name of AmiId
+  ClientCidr:
+    Type: String
+    Description: IPv4 CIDR allowed to call the Coordinator
+  RunnerCidr:
+    Type: String
+    Description: Current GitHub Actions runner IPv4 CIDR
+  CoordinatorInstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small]
+  ReplicaInstanceType:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.small, t3.medium]
+  BrokerInstanceType:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.small, t3.medium]
+  InstanceProfileName:
+    Type: String
+    Default: myS3Role
+    Description: Existing EC2 instance profile with S3 artifact read permissions
+  ArtifactKey:
+    Type: String
+    Description: S3 key of the prebuilt Python application archive
+  KafkaArtifactKey:
+    Type: String
+    Description: S3 key of the verified Apache Kafka 4.3.2 binary archive
+  ArtifactRevision:
+    Type: String
+    Description: Changing this value restarts EBS-backed instances; refresh runs at boot
+  ReadQuorum:
+    Type: String
+    Default: '3'
+    AllowedValues: ['1', '2', '3']
+  RepairTokenKey:
+    Type: String
+    Description: S3 key of the private Coordinator/follower repair token
+
+Resources:
+  CoordinatorSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: M3 public API and private replica registration
+      VpcId: !ImportValue CapstoneVpcId
+      SecurityGroupIngress:
+        - Description: Client REST API
+          IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          CidrIp: !Ref ClientCidr
+        - Description: GitHub Actions deployment checks
+          IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          CidrIp: !Ref RunnerCidr
+      Tags:
+        - Key: Name
+          Value: capstone-m3-coordinator-sg
+
+  ReplicaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: M3 private replica HTTP API
+      VpcId: !ImportValue CapstoneVpcId
+      Tags:
+        - Key: Name
+          Value: capstone-m3-replica-sg
+
+  BrokerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: M3 private Kafka client listener
+      VpcId: !ImportValue CapstoneVpcId
+      Tags:
+        - Key: Name
+          Value: capstone-m3-kafka-sg
+
+  CoordinatorReplicaIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Periodic replica registration on Coordinator private IP
+      GroupId: !Ref CoordinatorSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      SourceSecurityGroupId: !Ref ReplicaSecurityGroup
+
+  ReplicaShardOneIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Coordinator writes, reads, health, and repair for shard-1
+      GroupId: !Ref ReplicaSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8081
+      ToPort: 8081
+      SourceSecurityGroupId: !Ref CoordinatorSecurityGroup
+
+  ReplicaShardTwoIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Coordinator writes, reads, health, and repair for shard-2
+      GroupId: !Ref ReplicaSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8082
+      ToPort: 8082
+      SourceSecurityGroupId: !Ref CoordinatorSecurityGroup
+
+  BrokerClientIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Replica hosts reach Kafka broker client listener
+      GroupId: !Ref BrokerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 9092
+      ToPort: 9092
+      SourceSecurityGroupId: !Ref ReplicaSecurityGroup
+
+  CoordinatorInstance:
+    Type: AWS::EC2::Instance
+    DependsOn: CoordinatorReplicaIngress
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref CoordinatorInstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePublicSubnetId
+          GroupSet: [!Ref CoordinatorSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              # M3 artifact revision ${ArtifactRevision}
+              export AWS_DEFAULT_REGION=${AWS::Region}
+              cat > /etc/kvstore-m3-deploy.env <<'ENV'
+              ARTIFACT_BUCKET=${ArtifactBucketName}
+              ARTIFACT_KEY=${ArtifactKey}
+              AWS_DEFAULT_REGION=${AWS::Region}
+              MODE=coordinator
+              READ_QUORUM=${ReadQuorum}
+              REPAIR_TOKEN_KEY=${RepairTokenKey}
+              ENV
+              chmod 0600 /etc/kvstore-m3-deploy.env
+              mkdir -p /opt/kvstore
+              aws s3 cp "s3://${ArtifactBucketName}/${ArtifactKey}" /tmp/kvstore-m3.tar.gz
+              tar -xzf /tmp/kvstore-m3.tar.gz -C /opt/kvstore
+              install -m 0755 /opt/kvstore/infra/application/m3-refresh.sh /usr/local/sbin/kvstore-m3-refresh
+              install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
+              systemctl daemon-reload
+              systemctl enable --now kvstore-m3-refresh.service
+            - ArtifactBucketName: !ImportValue CapstoneArtifactBucketName
+      Tags:
+        - Key: Name
+          Value: capstone-m3-coordinator
+        - Key: Component
+          Value: coordinator
+
+  BrokerInstance:
+    Type: AWS::EC2::Instance
+    DependsOn: BrokerClientIngress
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref BrokerInstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePrivateSubnet1Id
+          GroupSet: [!Ref BrokerSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 16
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              # M3 artifact revision ${ArtifactRevision}
+              export AWS_DEFAULT_REGION=${AWS::Region}
+              cat > /etc/kvstore-m3-deploy.env <<'ENV'
+              ARTIFACT_BUCKET=${ArtifactBucketName}
+              ARTIFACT_KEY=${ArtifactKey}
+              AWS_DEFAULT_REGION=${AWS::Region}
+              MODE=broker
+              KAFKA_ARTIFACT_KEY=${KafkaArtifactKey}
+              ENV
+              chmod 0600 /etc/kvstore-m3-deploy.env
+              mkdir -p /opt/kvstore
+              aws s3 cp "s3://${ArtifactBucketName}/${ArtifactKey}" /tmp/kvstore-m3.tar.gz
+              tar -xzf /tmp/kvstore-m3.tar.gz -C /opt/kvstore
+              install -m 0755 /opt/kvstore/infra/application/m3-refresh.sh /usr/local/sbin/kvstore-m3-refresh
+              install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
+              systemctl daemon-reload
+              systemctl enable --now kvstore-m3-refresh.service
+            - ArtifactBucketName: !ImportValue CapstoneArtifactBucketName
+      Tags:
+        - Key: Name
+          Value: capstone-m3-broker
+        - Key: Component
+          Value: broker
+
+  ReplicaHostA:
+    Type: AWS::EC2::Instance
+    DependsOn: [CoordinatorReplicaIngress, ReplicaShardOneIngress, ReplicaShardTwoIngress, BrokerClientIngress]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref ReplicaInstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePrivateSubnet1Id
+          GroupSet: [!Ref ReplicaSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              # M3 artifact revision ${ArtifactRevision}
+              export AWS_DEFAULT_REGION=${AWS::Region}
+              cat > /etc/kvstore-m3-deploy.env <<'ENV'
+              ARTIFACT_BUCKET=${ArtifactBucketName}
+              ARTIFACT_KEY=${ArtifactKey}
+              AWS_DEFAULT_REGION=${AWS::Region}
+              MODE=replica
+              REPLICA_HOST=A
+              COORDINATOR_URL=${CoordinatorInternalUrl}
+              KAFKA_BOOTSTRAP_SERVERS=${BrokerPrivateIp}:9092
+              REPAIR_TOKEN_KEY=${RepairTokenKey}
+              ENV
+              chmod 0600 /etc/kvstore-m3-deploy.env
+              mkdir -p /opt/kvstore
+              aws s3 cp "s3://${ArtifactBucketName}/${ArtifactKey}" /tmp/kvstore-m3.tar.gz
+              tar -xzf /tmp/kvstore-m3.tar.gz -C /opt/kvstore
+              install -m 0755 /opt/kvstore/infra/application/m3-refresh.sh /usr/local/sbin/kvstore-m3-refresh
+              install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
+              systemctl daemon-reload
+              systemctl enable --now kvstore-m3-refresh.service
+            - ArtifactBucketName: !ImportValue CapstoneArtifactBucketName
+              CoordinatorInternalUrl: !Sub 'http://${CoordinatorInstance.PrivateIp}:8080'
+              BrokerPrivateIp: !GetAtt BrokerInstance.PrivateIp
+      Tags:
+        - Key: Name
+          Value: capstone-m3-replica-a
+        - Key: Component
+          Value: replica
+
+  ReplicaHostB:
+    Type: AWS::EC2::Instance
+    DependsOn: [CoordinatorReplicaIngress, ReplicaShardOneIngress, ReplicaShardTwoIngress, BrokerClientIngress]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref ReplicaInstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePrivateSubnet2Id
+          GroupSet: [!Ref ReplicaSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              # M3 artifact revision ${ArtifactRevision}
+              export AWS_DEFAULT_REGION=${AWS::Region}
+              cat > /etc/kvstore-m3-deploy.env <<'ENV'
+              ARTIFACT_BUCKET=${ArtifactBucketName}
+              ARTIFACT_KEY=${ArtifactKey}
+              AWS_DEFAULT_REGION=${AWS::Region}
+              MODE=replica
+              REPLICA_HOST=B
+              COORDINATOR_URL=${CoordinatorInternalUrl}
+              KAFKA_BOOTSTRAP_SERVERS=${BrokerPrivateIp}:9092
+              REPAIR_TOKEN_KEY=${RepairTokenKey}
+              ENV
+              chmod 0600 /etc/kvstore-m3-deploy.env
+              mkdir -p /opt/kvstore
+              aws s3 cp "s3://${ArtifactBucketName}/${ArtifactKey}" /tmp/kvstore-m3.tar.gz
+              tar -xzf /tmp/kvstore-m3.tar.gz -C /opt/kvstore
+              install -m 0755 /opt/kvstore/infra/application/m3-refresh.sh /usr/local/sbin/kvstore-m3-refresh
+              install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
+              systemctl daemon-reload
+              systemctl enable --now kvstore-m3-refresh.service
+            - ArtifactBucketName: !ImportValue CapstoneArtifactBucketName
+              CoordinatorInternalUrl: !Sub 'http://${CoordinatorInstance.PrivateIp}:8080'
+              BrokerPrivateIp: !GetAtt BrokerInstance.PrivateIp
+      Tags:
+        - Key: Name
+          Value: capstone-m3-replica-b
+        - Key: Component
+          Value: replica
+
+  ReplicaHostC:
+    Type: AWS::EC2::Instance
+    DependsOn: [CoordinatorReplicaIngress, ReplicaShardOneIngress, ReplicaShardTwoIngress, BrokerClientIngress]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref ReplicaInstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePrivateSubnet1Id
+          GroupSet: [!Ref ReplicaSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              # M3 artifact revision ${ArtifactRevision}
+              export AWS_DEFAULT_REGION=${AWS::Region}
+              cat > /etc/kvstore-m3-deploy.env <<'ENV'
+              ARTIFACT_BUCKET=${ArtifactBucketName}
+              ARTIFACT_KEY=${ArtifactKey}
+              AWS_DEFAULT_REGION=${AWS::Region}
+              MODE=replica
+              REPLICA_HOST=C
+              COORDINATOR_URL=${CoordinatorInternalUrl}
+              KAFKA_BOOTSTRAP_SERVERS=${BrokerPrivateIp}:9092
+              REPAIR_TOKEN_KEY=${RepairTokenKey}
+              ENV
+              chmod 0600 /etc/kvstore-m3-deploy.env
+              mkdir -p /opt/kvstore
+              aws s3 cp "s3://${ArtifactBucketName}/${ArtifactKey}" /tmp/kvstore-m3.tar.gz
+              tar -xzf /tmp/kvstore-m3.tar.gz -C /opt/kvstore
+              install -m 0755 /opt/kvstore/infra/application/m3-refresh.sh /usr/local/sbin/kvstore-m3-refresh
+              install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
+              systemctl daemon-reload
+              systemctl enable --now kvstore-m3-refresh.service
+            - ArtifactBucketName: !ImportValue CapstoneArtifactBucketName
+              CoordinatorInternalUrl: !Sub 'http://${CoordinatorInstance.PrivateIp}:8080'
+              BrokerPrivateIp: !GetAtt BrokerInstance.PrivateIp
+      Tags:
+        - Key: Name
+          Value: capstone-m3-replica-c
+        - Key: Component
+          Value: replica
+
+Outputs:
+  CoordinatorUrl:
+    Description: Client-facing Coordinator API
+    Value: !Sub 'http://${CoordinatorInstance.PublicIp}:8080'
+  CoordinatorInternalUrl:
+    Value: !Sub 'http://${CoordinatorInstance.PrivateIp}:8080'
+  BrokerPrivateAddress:
+    Value: !Sub '${BrokerInstance.PrivateIp}:9092'
+  ReplicaHostAPrivateIp:
+    Value: !GetAtt ReplicaHostA.PrivateIp
+  ReplicaHostBPrivateIp:
+    Value: !GetAtt ReplicaHostB.PrivateIp
+  ReplicaHostCPrivateIp:
+    Value: !GetAtt ReplicaHostC.PrivateIp

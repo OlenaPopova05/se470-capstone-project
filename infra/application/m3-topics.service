@@ -1,0 +1,12 @@
+[Unit]
+Description=Create and validate Milestone 3 Kafka topics
+Requires=kvstore-m3-kafka.service
+After=kvstore-m3-kafka.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/kvstore/infra/application/m3-create-topics.sh
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

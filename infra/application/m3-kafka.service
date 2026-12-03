@@ -1,0 +1,19 @@
+[Unit]
+Description=Milestone 3 single-node Kafka KRaft broker
+Requires=kvstore-m3-refresh.service
+After=network-online.target kvstore-m3-refresh.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kafka
+Group=kafka
+WorkingDirectory=/opt/kafka
+Environment="KAFKA_HEAP_OPTS=-Xms512m -Xmx512m"
+ExecStart=/opt/kafka/bin/kafka-server-start.sh /etc/kafka/server.properties
+Restart=always
+RestartSec=10
+LimitNOFILE=100000
+
+[Install]
+WantedBy=multi-user.target

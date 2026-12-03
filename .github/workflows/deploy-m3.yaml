@@ -1,0 +1,232 @@
+name: Deploy Milestone 3 to AWS Academy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ami_id:
+        description: Amazon Linux 2023 x86_64 AMI ID in us-east-1
+        required: true
+        type: string
+      client_cidr:
+        description: Your public IPv4 address with /32, allowed to call Coordinator
+        required: true
+        type: string
+      coordinator_instance_type:
+        description: EC2 type for Coordinator
+        required: true
+        default: t3.micro
+        type: choice
+        options:
+          - t3.micro
+          - t3.small
+      replica_instance_type:
+        description: EC2 type for the three replica hosts
+        required: true
+        default: t3.small
+        type: choice
+        options:
+          - t3.small
+          - t3.medium
+      broker_instance_type:
+        description: EC2 type for the Kafka broker
+        required: true
+        default: t3.small
+        type: choice
+        options:
+          - t3.small
+          - t3.medium
+      read_quorum:
+        description: Read responses required per shard
+        required: true
+        default: '3'
+        type: choice
+        options: ['3', '2', '1']
+      root_device_name:
+        description: Root device name shown by the chosen AMI
+        required: true
+        default: /dev/xvda
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capstone-aws-academy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Use Python 3.11 for artifact build
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Check shell and CloudFormation templates
+        run: |
+          set -euo pipefail
+          bash -n infra/application/bootstrap.sh infra/application/refresh.sh infra/application/build_artifact.sh infra/application/m3-*.sh
+          python -m pip install cfn-lint
+          cfn-lint infra/network/network.yaml infra/artifacts/artifacts.yaml infra/application/application-m3.yaml
+
+      - name: Build Linux Python 3.11 application archive
+        run: bash infra/application/build_artifact.sh dist/kvstore-m3.tar.gz
+
+      - name: Download and verify Apache Kafka 4.3.2
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --max-time 300 \
+            https://downloads.apache.org/kafka/4.3.2/kafka_2.13-4.3.2.tgz \
+            -o dist/kafka_2.13-4.3.2.tgz
+          echo 'c2063485f90312bba795052df3e49b8eea337adf97f1111b946c60771c7a2f088055d2ccc7221d72fe30bd6a3f7a58348f14e14240eaddfe60446ea1c033618b  dist/kafka_2.13-4.3.2.tgz' | sha512sum --check -
+
+      - name: Configure temporary AWS Academy credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          aws-region: us-east-1
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+
+      - name: Check AWS account and caller address
+        id: aws_context
+        run: |
+          set -euo pipefail
+          aws sts get-caller-identity --query '{Account:Account,Arn:Arn}' --output json
+          runner_ip=$(curl -4fsS --max-time 10 https://checkip.amazonaws.com | tr -d '\r\n')
+          if [[ ! "$runner_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Could not determine runner IPv4 address' >&2
+            exit 1
+          fi
+          echo "runner_cidr=$runner_ip/32" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy network stack
+        run: |
+          aws cloudformation deploy \
+            --template-file infra/network/network.yaml \
+            --stack-name capstone-network \
+            --no-fail-on-empty-changeset
+
+      - name: Deploy versioned artifact bucket
+        run: |
+          aws cloudformation deploy \
+            --template-file infra/artifacts/artifacts.yaml \
+            --stack-name capstone-artifacts \
+            --no-fail-on-empty-changeset
+
+      - name: Upload application, Kafka, and repair token to S3
+        env:
+          REPAIR_SHARED_TOKEN: ${{ secrets.M3_REPAIR_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$REPAIR_SHARED_TOKEN" =~ ^[0-9a-f]{64}$ ]]; then
+            echo 'M3_REPAIR_TOKEN must be a 64-character lowercase hex GitHub secret' >&2
+            exit 1
+          fi
+          bucket=$(aws cloudformation list-exports \
+            --query "Exports[?Name=='CapstoneArtifactBucketName'].Value | [0]" \
+            --output text)
+          if [[ -z "$bucket" || "$bucket" == None ]]; then
+            echo 'Artifact bucket export was not found' >&2
+            exit 1
+          fi
+          aws s3 cp dist/kvstore-m3.tar.gz "s3://$bucket/releases/m3-current.tar.gz"
+          aws s3 cp dist/kafka_2.13-4.3.2.tgz "s3://$bucket/releases/kafka_2.13-4.3.2.tgz"
+          umask 077
+          printf '%s' "$REPAIR_SHARED_TOKEN" > "$RUNNER_TEMP/m3-repair-token"
+          aws s3 cp "$RUNNER_TEMP/m3-repair-token" "s3://$bucket/releases/m3-repair-token" --sse AES256
+          echo "M3 application, verified Kafka, and private repair token uploaded to S3"
+
+      - name: Deploy Coordinator, replica hosts, and Kafka broker
+        env:
+          AMI_ID: ${{ inputs.ami_id }}
+          CLIENT_CIDR: ${{ inputs.client_cidr }}
+          RUNNER_CIDR: ${{ steps.aws_context.outputs.runner_cidr }}
+          COORDINATOR_INSTANCE_TYPE: ${{ inputs.coordinator_instance_type }}
+          REPLICA_INSTANCE_TYPE: ${{ inputs.replica_instance_type }}
+          BROKER_INSTANCE_TYPE: ${{ inputs.broker_instance_type }}
+          ROOT_DEVICE_NAME: ${{ inputs.root_device_name }}
+          READ_QUORUM: ${{ inputs.read_quorum }}
+        run: |
+          set -euo pipefail
+          aws cloudformation deploy \
+            --template-file infra/application/application-m3.yaml \
+            --stack-name capstone-application \
+            --parameter-overrides \
+              "AmiId=$AMI_ID" \
+              "ClientCidr=$CLIENT_CIDR" \
+              "RunnerCidr=$RUNNER_CIDR" \
+              "CoordinatorInstanceType=$COORDINATOR_INSTANCE_TYPE" \
+              "ReplicaInstanceType=$REPLICA_INSTANCE_TYPE" \
+              "BrokerInstanceType=$BROKER_INSTANCE_TYPE" \
+              "RootDeviceName=$ROOT_DEVICE_NAME" \
+              'InstanceProfileName=myS3Role' \
+              'ArtifactKey=releases/m3-current.tar.gz' \
+              'KafkaArtifactKey=releases/kafka_2.13-4.3.2.tgz' \
+              "ReadQuorum=$READ_QUORUM" \
+              'RepairTokenKey=releases/m3-repair-token' \
+              "ArtifactRevision=${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --no-fail-on-empty-changeset
+
+      - name: Wait for Coordinator health and readiness
+        id: coordinator_health
+        run: |
+          set -euo pipefail
+          instance_id=$(aws cloudformation describe-stack-resource \
+            --stack-name capstone-application \
+            --logical-resource-id CoordinatorInstance \
+            --query StackResourceDetail.PhysicalResourceId \
+            --output text)
+          for attempt in {1..60}; do
+            public_ip=$(aws ec2 describe-instances \
+              --instance-ids "$instance_id" \
+              --query 'Reservations[0].Instances[0].PublicIpAddress' \
+              --output text)
+            if [[ "$public_ip" != None ]] && \
+               curl -fsS --max-time 3 "http://$public_ip:8080/health" >/dev/null && \
+               curl -fsS --max-time 3 "http://$public_ip:8080/ready" >/dev/null; then
+              echo "url=http://$public_ip:8080" >> "$GITHUB_OUTPUT"
+              echo "Coordinator URL: http://$public_ip:8080" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Coordinator did not become healthy; inspect EC2 cloud-init and kvstore service logs' >&2
+          exit 1
+
+      - name: Verify quorum reads and writes on both logical shards
+        env:
+          COORDINATOR_URL: ${{ steps.coordinator_health.outputs.url }}
+        run: |
+          set -euo pipefail
+          table="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          curl -fsS --max-time 5 -X POST "$COORDINATOR_URL/tables" \
+            -H 'Content-Type: application/json' \
+            -d "{\"table_name\":\"$table\",\"partition_key\":\"id\"}"
+          for shard in shard-1 shard-2; do
+            key=$(python -c 'import sys; from kvstore.ring import ConsistentHashRing; r=ConsistentHashRing(("shard-1","shard-2")); print(next("probe"+str(i) for i in range(1000) if r.owner(sys.argv[1],"probe"+str(i))==sys.argv[2]))' "$table" "$shard")
+            ready=false
+            for attempt in {1..60}; do
+              response=$(curl -sS --max-time 5 "$COORDINATOR_URL/tables/$table/records/$key" || true)
+              if jq -e '.error == "not_found"' <<< "$response" > /dev/null 2>&1; then
+                ready=true
+                break
+              fi
+              sleep 5
+            done
+            if [[ "$ready" != true ]]; then
+              echo "Quorum read for $shard did not become ready" >&2
+              exit 1
+            fi
+            curl -fsS --max-time 10 -X PUT "$COORDINATOR_URL/tables/$table/records/$key" \
+              -H 'Content-Type: application/json' \
+              -d "{\"value\":{\"shard\":\"$shard\"}}" >/dev/null
+            response=$(curl -fsS --max-time 10 "$COORDINATOR_URL/tables/$table/records/$key")
+            jq -e --arg shard "$shard" '.value.shard == $shard' <<< "$response" >/dev/null
+            echo "$shard: write and quorum read succeeded" >> "$GITHUB_STEP_SUMMARY"
+          done

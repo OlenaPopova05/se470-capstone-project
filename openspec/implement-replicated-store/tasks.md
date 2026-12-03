@@ -43,7 +43,7 @@ Complete these groups in order. Each group should leave a reviewable behavior be
 
 ## 6. AWS delivery and hand-in
 
-- [ ] Extend CloudFormation and the CI/CD workflow for the chosen replica placement, private Kafka connectivity, native process services, persistent application directories across updates, and appropriate health checks.
+- [x] Extend CloudFormation and the CI/CD workflow for the chosen replica placement, private Kafka connectivity, native process services, persistent application directories across updates, and appropriate health checks.
 - [ ] Deploy in AWS Academy and demonstrate two logical shards with three ready replicas each, write routing, read distribution, follower restart and offset replay, and explicit quorum failure.
 - [ ] Run YCSB with the saved M2 workload under comparable conditions; retain raw output, environment details, throughput, p95, p99, and an explained M2/M3 comparison.
 - [ ] Update README with local and AWS startup, verification commands, what changed since M2, failure semantics, and benchmark reproduction.

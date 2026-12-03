@@ -12,7 +12,7 @@ The [M2 infrastructure notes](../../infra/application/README.md) document a succ
 
 ## Target Physical Placement
 
-Recreate the M1 network and artifact stacks, then extend the `capstone-application` template for M3 rather than running a separate M3 stack beside M2. The user reports that all M2 resources have been deleted, so the initial deployment can create only the desired **five instances**:
+Recreate the M1 network and artifact stacks, then deploy the [M3 application template](../../infra/application/application-m3.yaml) to the existing `capstone-application` stack rather than running a separate M3 stack beside M2. The M2 template remains available for its own workflow. The user reports that all M2 resources have been deleted, so the initial deployment can create only the desired **five instances**:
 
 | Host | Subnet | Type | Root `gp2` | Processes |
 | --- | --- | --- | ---: | --- |
