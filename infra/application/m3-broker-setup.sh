@@ -14,6 +14,8 @@ if [[ ! -x /opt/kafka/bin/kafka-server-start.sh ]]; then
   echo 'c2063485f90312bba795052df3e49b8eea337adf97f1111b946c60771c7a2f088055d2ccc7221d72fe30bd6a3f7a58348f14e14240eaddfe60446ea1c033618b  /tmp/kafka-m3.tgz' | sha512sum --check -
   tar -xzf /tmp/kafka-m3.tgz -C /opt/kafka --strip-components=1 --no-same-owner
 fi
+# Kafka's launcher writes GC and application logs here before the broker starts.
+install -d -o kafka -g kafka -m 0750 /opt/kafka/logs
 
 token=$(curl -fsS -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' \
   http://169.254.169.254/latest/api/token)
