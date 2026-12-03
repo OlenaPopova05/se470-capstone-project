@@ -1,0 +1,8 @@
+[Unit]
+Description=Milestone 3 startup service diagnostics
+After=kvstore-m3-refresh.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/kvstore-m3-deploy.env
+ExecStart=/bin/bash /opt/kvstore/infra/application/m3-diagnostics.sh

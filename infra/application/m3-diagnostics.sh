@@ -31,13 +31,13 @@ trap 'rm -f "$diagnostic_file"' EXIT
   printf '===== END M3 SERVICE DIAGNOSTICS: %s =====\n' "$MODE"
 } >"$diagnostic_file" 2>&1
 
-cat "$diagnostic_file" >/dev/console
 diagnostic_role="$MODE"
 if [[ "$MODE" == replica ]]; then
   diagnostic_role="replica-$REPLICA_HOST"
 fi
-if ! aws s3 cp "$diagnostic_file" \
+if ! aws --region "$AWS_DEFAULT_REGION" s3 cp "$diagnostic_file" \
     "s3://$ARTIFACT_BUCKET/diagnostics/latest-$diagnostic_role.log" \
-    --sse AES256 --only-show-errors; then
-  echo "M3 diagnostic upload failed for $diagnostic_role" >/dev/console
+    --sse AES256 --only-show-errors 2>>"$diagnostic_file"; then
+  echo "M3 diagnostic upload failed for $diagnostic_role" >>"$diagnostic_file"
 fi
+cat "$diagnostic_file" >/dev/console

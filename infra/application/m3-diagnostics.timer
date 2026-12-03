@@ -1,0 +1,10 @@
+[Unit]
+Description=Capture Milestone 3 service diagnostics after boot
+
+[Timer]
+OnBootSec=180s
+AccuracySec=10s
+Unit=kvstore-m3-diagnostics.service
+
+[Install]
+WantedBy=timers.target
