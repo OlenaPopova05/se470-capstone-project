@@ -1,20 +1,54 @@
 """FastAPI transport for the Coordinator's external REST API."""
 
+import asyncio
 import os
+from contextlib import asynccontextmanager, suppress
 from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from kvstore.coordinator import APIError, Coordinator
-from kvstore.models import CreateRecordRequest, Record, ShardRegistration, ShardRegistrationResponse, TableDefinition
+from kvstore.models import (CreateRecordRequest, Record, ReplicaRegistration, ReplicaRegistrationResponse,
+                            ShardRegistration, ShardRegistrationResponse, TableDefinition)
+from kvstore.topology import ReplicaTopology
+
+
+def configured_coordinator() -> Coordinator:
+    mode = os.getenv("STORAGE_MODE", "single-node")
+    if mode != "replicated":
+        return Coordinator(mode)
+    catalog_path = os.getenv("COORDINATOR_DB_PATH")
+    topology_file = os.getenv("REPLICA_TOPOLOGY_FILE")
+    if not catalog_path or not topology_file:
+        raise ValueError("Replicated mode needs COORDINATOR_DB_PATH and REPLICA_TOPOLOGY_FILE")
+    return Coordinator(mode, catalog_path=catalog_path, topology=ReplicaTopology.from_file(topology_file))
 
 
 def create_app(coordinator: Coordinator | None = None) -> FastAPI:
-    """Create an isolated app so tests never share in-memory records."""
+    """Create an isolated Coordinator application."""
 
-    service = coordinator if coordinator is not None else Coordinator(os.getenv("STORAGE_MODE", "single-node"))
-    app = FastAPI(title="Serverless Key-Value Store API", version="1.0.0")
+    service = coordinator if coordinator is not None else configured_coordinator()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        task: asyncio.Task[None] | None = None
+        if service.mode == "replicated":
+            async def monitor() -> None:
+                while True:
+                    await asyncio.to_thread(service.refresh_replica_health)
+                    await asyncio.sleep(5)
+            task = asyncio.create_task(monitor())
+        try:
+            yield
+        finally:
+            if task is not None:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+                service.close()
+
+    app = FastAPI(title="Serverless Key-Value Store API", version="1.1.0", lifespan=lifespan)
 
     @app.exception_handler(APIError)
     async def api_error_handler(request: Request, error: APIError) -> Response:
@@ -30,6 +64,14 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     def register_shard(definition: ShardRegistration, response: Response) -> dict[str, str | int]:
         result = service.register_shard(definition.model_dump(mode="json"))
         if result["status"] == "already_registered":
+            response.status_code = 200
+        return result
+
+    @app.post("/internal/replicas/register", status_code=201, response_model=ReplicaRegistrationResponse)
+    def register_replica(definition: ReplicaRegistration, request: Request, response: Response) -> dict[str, str]:
+        peer_ip = request.client.host if request.client else ""
+        result = service.register_replica(definition.model_dump(mode="json"), peer_ip)
+        if result["status"] == "refreshed":
             response.status_code = 200
         return result
 
@@ -53,6 +95,10 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "healthy"}
+
+    @app.get("/ready")
+    def ready() -> dict[str, str]:
+        return {"status": "ready"}
 
     return app
 

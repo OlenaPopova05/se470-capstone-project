@@ -11,11 +11,11 @@ Complete these groups in order. Each group should leave a reviewable behavior be
 
 ## 2. Durable local state and stable ownership
 
-- [ ] Add independent SQLite record stores for leaders and followers with WAL, FULL synchronization, versions, event IDs, tombstones, and atomic local checkpoints.
-- [ ] Persist Coordinator table definitions in SQLite before acknowledging registration; reload them on restart and fail readiness on an unusable expected catalog.
-- [ ] Load static topology with one leader and two followers for each logical shard from deployment configuration; reconstruct the unchanged M2 ring from logical shard IDs.
-- [ ] Add validated periodic replica registration and separate liveness/readiness checks without remapping keys when a replica is unavailable.
-- [ ] Verify the M2 external API still handles create-only PUT, JSON `null`, missing tables and records, HEAD, and idempotent DELETE correctly.
+- [x] Add independent SQLite record stores for leaders and followers with WAL, FULL synchronization, versions, event IDs, tombstones, and atomic local checkpoints.
+- [x] Persist Coordinator table definitions in SQLite before acknowledging registration; reload them on restart and fail readiness on an unusable expected catalog.
+- [x] Load static topology with one leader and two followers for each logical shard from deployment configuration; reconstruct the unchanged M2 ring from logical shard IDs.
+- [x] Add validated periodic replica registration and separate liveness/readiness checks without remapping keys when a replica is unavailable.
+- [x] Verify the M2 external API still handles create-only PUT, JSON `null`, missing tables and records, HEAD, and idempotent DELETE correctly.
 
 ## 3. Kafka log and leader write path
 

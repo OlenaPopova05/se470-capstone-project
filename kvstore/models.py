@@ -34,3 +34,18 @@ class ShardRegistrationResponse(BaseModel):
     shard_id: str
     status: Literal["registered", "already_registered"]
     virtual_nodes: int
+
+
+class ReplicaRegistration(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    shard_id: str = Field(min_length=1)
+    replica_id: str = Field(min_length=1)
+    role: Literal["leader", "follower"]
+    address: AnyHttpUrl
+
+
+class ReplicaRegistrationResponse(BaseModel):
+    shard_id: str
+    replica_id: str
+    status: Literal["registered", "refreshed"]

@@ -1,0 +1,155 @@
+"""Milestone 3 replica process: local state, registration, and readiness."""
+
+import asyncio
+import json
+import logging
+import os
+import random
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+from typing import Any, Literal
+from urllib.error import HTTPError, URLError
+from urllib.request import Request as URLRequest, urlopen
+
+import uvicorn
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+
+from kvstore.coordinator import APIError, Coordinator
+from kvstore.sqlite_store import SQLiteReplicaStore
+
+
+LOG = logging.getLogger(__name__)
+
+
+def registration_delay(interval: float, consecutive_failures: int) -> float:
+    """Spread periodic registrations and cap exponential retry delays at 60 seconds."""
+    cap = max(60.0, interval)
+    exponent = min(max(consecutive_failures - 1, 0), 6)
+    base = min(interval * (2 ** exponent), cap)
+    return min(base * random.uniform(0.8, 1.2), cap)
+
+
+def register_replica(
+    coordinator_url: str, shard_id: str, replica_id: str, role: str, address: str,
+) -> None:
+    body = json.dumps({
+        "shard_id": shard_id, "replica_id": replica_id, "role": role, "address": address,
+    }).encode("utf-8")
+    request = URLRequest(
+        f"{coordinator_url.rstrip('/')}/internal/replicas/register",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=3) as response:
+            if response.status not in (200, 201):
+                raise RuntimeError(f"Replica registration returned {response.status}")
+    except HTTPError as error:
+        raise RuntimeError(f"Coordinator rejected replica registration with {error.code}") from error
+    except (URLError, OSError, TimeoutError) as error:
+        raise RuntimeError("Could not register replica with Coordinator") from error
+
+
+class ReplicaService:
+    def __init__(self, store: SQLiteReplicaStore) -> None:
+        self.store = store
+        # Kafka catch-up in the next module will move this to READY.
+        self.ready = False
+
+
+def create_replica_app(
+    *,
+    shard_id: str,
+    replica_id: str,
+    role: Literal["leader", "follower"],
+    address: str,
+    coordinator_url: str,
+    db_path: str | Path,
+    registration_interval: float = 10.0,
+) -> FastAPI:
+    if any(not value.strip() for value in (shard_id, replica_id, address, coordinator_url)):
+        raise ValueError("Replica identity, address, and Coordinator URL are required")
+    if role not in ("leader", "follower") or registration_interval <= 0:
+        raise ValueError("Invalid replica role or registration interval")
+    service = ReplicaService(SQLiteReplicaStore(db_path))
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        async def announce() -> None:
+            consecutive_failures = 0
+            while True:
+                try:
+                    await asyncio.to_thread(
+                        register_replica, coordinator_url, shard_id, replica_id, role, address,
+                    )
+                except RuntimeError as error:
+                    consecutive_failures += 1
+                    LOG.warning("Replica registration retry: %s", error)
+                else:
+                    consecutive_failures = 0
+                await asyncio.sleep(registration_delay(registration_interval, consecutive_failures))
+
+        task = asyncio.create_task(announce())
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+            service.store.close()
+
+    app = FastAPI(title="Replicated Shard API", version="1.1.0", lifespan=lifespan)
+    app.state.replica_service = service
+
+    @app.exception_handler(APIError)
+    async def api_error_handler(_request: Request, error: APIError) -> Response:
+        return JSONResponse(status_code=error.status, content=error.response())
+
+    @app.get("/internal/replica-records/{table_name}/{key}")
+    def read_replica_state(table_name: str, key: str) -> dict[str, Any]:
+        Coordinator._check_table_name(table_name)
+        Coordinator._check_key(key)
+        if not service.ready:
+            raise APIError(503, "service_unavailable", "Replica is recovering")
+        return service.store.get_state(table_name, key)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "healthy"}
+
+    @app.get("/ready")
+    def ready(response: Response) -> dict[str, str]:
+        if not service.ready:
+            response.status_code = 503
+            return {"status": "recovering"}
+        return {"status": "ready"}
+
+    return app
+
+
+def main() -> None:
+    shard_id = os.getenv("SHARD_ID")
+    replica_id = os.getenv("REPLICA_ID")
+    role = os.getenv("REPLICA_ROLE")
+    db_path = os.getenv("REPLICA_DB_PATH")
+    if not shard_id or not replica_id or role not in ("leader", "follower") or not db_path:
+        raise SystemExit("SHARD_ID, REPLICA_ID, REPLICA_ROLE, and REPLICA_DB_PATH are required")
+    host = os.getenv("HOST", "127.0.0.1")
+    port = int(os.getenv("PORT", "8081"))
+    address = os.getenv("REPLICA_ADDRESS", f"http://127.0.0.1:{port}")
+    coordinator_url = os.getenv("COORDINATOR_URL", "http://127.0.0.1:8080")
+    interval = float(os.getenv("REGISTRATION_INTERVAL", "10"))
+    uvicorn.run(
+        create_replica_app(
+            shard_id=shard_id, replica_id=replica_id, role=role, address=address,
+            coordinator_url=coordinator_url, db_path=db_path, registration_interval=interval,
+        ),
+        host=host,
+        port=port,
+    )
+
+
+if __name__ == "__main__":
+    main()

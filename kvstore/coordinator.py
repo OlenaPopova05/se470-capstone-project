@@ -2,17 +2,33 @@
 
 import math
 import re
+import time
+import json
+from dataclasses import dataclass
+from pathlib import Path
 from threading import RLock
 from typing import Any
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
+from kvstore.catalog import CatalogError, SQLiteTableCatalog, TableAlreadyRegistered
 from kvstore.ring import ConsistentHashRing, VIRTUAL_NODES_PER_SHARD
 from kvstore.shard_client import HTTPRecordStore, StoreUnavailable
 from kvstore.storage import InMemoryRecordStore, RecordAlreadyExists, RecordNotFound, RecordStore
+from kvstore.topology import ReplicaTopology
 
 
 TABLE_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
 RECORD_KEY = re.compile(r"[A-Za-z0-9_-]+\Z")
+
+
+@dataclass
+class RuntimeReplica:
+    address: str
+    last_registered: float
+    healthy: bool = False
+    ready: bool = False
 
 
 def is_json_value(value: Any) -> bool:
@@ -41,20 +57,38 @@ class APIError(Exception):
 
 
 class Coordinator:
-    def __init__(self, mode: str = "single-node", store: RecordStore | None = None) -> None:
-        if mode not in {"single-node", "sharded"}:
-            raise ValueError("STORAGE_MODE must be single-node or sharded")
-        if mode == "sharded" and store is not None:
-            raise ValueError("sharded mode cannot use a local record store")
+    def __init__(
+        self,
+        mode: str = "single-node",
+        store: RecordStore | None = None,
+        *,
+        catalog_path: str | Path | None = None,
+        topology: ReplicaTopology | None = None,
+    ) -> None:
+        if mode not in {"single-node", "sharded", "replicated"}:
+            raise ValueError("STORAGE_MODE must be single-node, sharded, or replicated")
+        if mode != "single-node" and store is not None:
+            raise ValueError("Only single-node mode can use a local record store")
+        if mode == "replicated" and (catalog_path is None or topology is None):
+            raise ValueError("Replicated mode requires a catalog path and static topology")
 
         self.mode = mode
-        self.tables: dict[str, dict[str, str]] = {}
+        self.catalog = SQLiteTableCatalog(catalog_path) if mode == "replicated" else None
+        self.tables: dict[str, dict[str, str]] = self.catalog.load() if self.catalog else {}
         self._table_lock = RLock()
         self.store = (store if store is not None else InMemoryRecordStore()) if mode == "single-node" else None
         self.shards: dict[str, str] = {}
-        self._ring = ConsistentHashRing(())
+        self.topology = topology if mode == "replicated" else None
+        self._ring = topology.ring if topology is not None and mode == "replicated" else ConsistentHashRing(())
         self._ring_lock = RLock()
         self._membership_locked = False
+        self.replicas: dict[str, RuntimeReplica] = {}
+        self._replica_lock = RLock()
+        self.registration_ttl_seconds = 30.0
+
+    def close(self) -> None:
+        if self.catalog is not None:
+            self.catalog.close()
 
     @staticmethod
     def _check_table_name(table_name: Any) -> str:
@@ -80,8 +114,95 @@ class Coordinator:
         with self._table_lock:
             if table_name in self.tables:
                 raise APIError(409, "conflict", "Table already exists")
+            if self.catalog is not None:
+                try:
+                    self.catalog.register(table_name, partition_key)
+                except TableAlreadyRegistered:
+                    raise APIError(409, "conflict", "Table already exists") from None
+                except CatalogError as error:
+                    raise APIError(503, "service_unavailable", "Table catalog is unavailable") from error
             self.tables[table_name] = {"partition_key": partition_key}
         return {"table_name": table_name, "partition_key": partition_key}
+
+    def register_replica(self, definition: Any, peer_ip: str) -> dict[str, str]:
+        if self.mode != "replicated" or self.topology is None:
+            raise APIError(409, "conflict", "Replica registration requires replicated mode")
+        if not self.topology.allows_registration(peer_ip):
+            raise APIError(403, "forbidden", "Replica registration requires a private peer")
+        if not isinstance(definition, dict) or set(definition) != {"shard_id", "replica_id", "role", "address"}:
+            raise APIError(400, "bad_request", "Invalid replica registration")
+        replica_id = definition["replica_id"]
+        spec = self.topology.by_id.get(replica_id) if isinstance(replica_id, str) else None
+        if (spec is None or spec.shard_id != definition["shard_id"]
+                or spec.role != definition["role"]):
+            raise APIError(409, "conflict", "Unknown or conflicting replica identity")
+        address = definition["address"]
+        if not isinstance(address, str):
+            raise APIError(400, "bad_request", "Invalid replica address")
+        try:
+            parsed = urlsplit(address)
+            port = parsed.port
+        except ValueError:
+            raise APIError(400, "bad_request", "Invalid replica address") from None
+        if (parsed.scheme not in {"http", "https"} or parsed.hostname != peer_ip or port != spec.port
+                or parsed.username or parsed.password or parsed.path not in {"", "/"}
+                or parsed.query or parsed.fragment):
+            raise APIError(409, "conflict", "Replica endpoint does not match its configured peer")
+        normalized = f"{parsed.scheme.lower()}://{parsed.hostname}:{port}"
+        with self._replica_lock:
+            previous = self.replicas.get(replica_id)
+            if previous is None or previous.address != normalized:
+                self.replicas[replica_id] = RuntimeReplica(normalized, time.monotonic())
+                status = "registered"
+            else:
+                previous.last_registered = time.monotonic()
+                status = "refreshed"
+        return {"shard_id": spec.shard_id, "replica_id": replica_id, "status": status}
+
+    @staticmethod
+    def _probe_replica(address: str) -> tuple[bool, bool]:
+        try:
+            with urlopen(f"{address}/health", timeout=2) as response:
+                healthy = response.status == 200
+            if not healthy:
+                return False, False
+        except (HTTPError, URLError, OSError, TimeoutError):
+            return False, False
+        try:
+            with urlopen(f"{address}/ready", timeout=2) as response:
+                body = json.load(response)
+                ready = response.status == 200 and isinstance(body, dict) and body.get("status") == "ready"
+            return True, ready
+        except (HTTPError, URLError, OSError, TimeoutError, ValueError):
+            return True, False
+
+    def refresh_replica_health(self) -> None:
+        if self.mode != "replicated":
+            return
+        with self._replica_lock:
+            targets = [(replica_id, state.address)
+                       for replica_id, state in self.replicas.items()]
+        for replica_id, address in targets:
+            healthy, ready = self._probe_replica(address)
+            with self._replica_lock:
+                state = self.replicas.get(replica_id)
+                if state is not None and state.address == address:
+                    fresh = time.monotonic() - state.last_registered <= self.registration_ttl_seconds
+                    state.healthy = healthy and fresh
+                    state.ready = ready and fresh
+
+    def logical_owner(self, table_name: str, key: str) -> str:
+        if self.mode != "replicated" or self.topology is None:
+            raise ValueError("Logical owner is available in replicated mode")
+        return self.topology.owner(self._check_table_name(table_name), self._check_key(key))
+
+    def ready_replicas(self, shard_id: str) -> list[tuple[str, str]]:
+        if self.topology is None:
+            return []
+        with self._replica_lock:
+            return [(spec.replica_id, self.replicas[spec.replica_id].address)
+                    for spec in self.topology.shards[shard_id]
+                    if spec.replica_id in self.replicas and self.replicas[spec.replica_id].ready]
 
     def register_shard(self, definition: Any) -> dict[str, str | int]:
         if self.mode != "sharded":
@@ -124,6 +245,8 @@ class Coordinator:
                 raise APIError(404, "table_not_found", "Table does not exist")
         if self.store is not None:
             return table_name, key, self.store
+        if self.mode == "replicated":
+            raise APIError(503, "service_unavailable", "Replicated write and quorum paths are not active yet")
         with self._ring_lock:
             if len(self.shards) < 2:
                 raise APIError(503, "service_unavailable", "At least two shards are required")
