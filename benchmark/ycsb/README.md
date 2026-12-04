@@ -1,4 +1,4 @@
-# Milestone 2 YCSB baseline
+# Milestone 2 and 3 YCSB benchmarks
 
 This binding runs YCSB 0.17.0 against the public Coordinator API. It uses the
 standard YCSB `CoreWorkload` generator, but maps YCSB `INSERT` to this project's
@@ -47,3 +47,27 @@ YCSB output.
 The store uses in-memory data. Running the deployment workflow again restarts
 the EC2 processes and clears benchmark records and table metadata. The script
 creates a new table on every run, avoiding duplicate-record conflicts.
+
+## Milestone 3 run and comparison
+
+The same script defaults to M2 naming. Set `MILESTONE=3` when running it against
+the replicated deployment so the new table and environment metadata identify
+M3. For a comparable run from the same Mac client, use the current
+`CoordinatorUrl` from the `capstone-application` CloudFormation stack:
+
+```sh
+JAVA_HOME=/opt/homebrew/opt/openjdk@21 \
+MAVEN_REPO_LOCAL=/private/tmp/kvstore-m3-maven-repo \
+MILESTONE=3 INSTANCE_TYPE=t3.micro REPLICA_INSTANCE_TYPE=t3.small \
+BROKER_INSTANCE_TYPE=t3.small READ_QUORUM=3 \
+bash benchmark/ycsb/run.sh http://CURRENT_COORDINATOR_PUBLIC_IP:8080
+```
+
+Adjust the EC2 type and quorum variables if the deployment differs. Maven
+downloads dependencies to the temporary directory named by `MAVEN_REPO_LOCAL`;
+the runner writes raw output and environment metadata under `results/`.
+
+The captured [M3 result and comparison](results/20261203T225652Z-96178/summary.md)
+used the same workload, binding code, client OS, Java version, and thread count
+as the [M2 baseline](results/20261120T001527Z-81647/summary.md). Its summary
+explains the remaining server and network differences.

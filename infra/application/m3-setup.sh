@@ -3,23 +3,15 @@ set -euo pipefail
 
 # The stable refresh wrapper runs this script from the newly downloaded archive
 # on every boot, including CloudFormation updates of existing instances.
-printf 'M3 setup started for %s at %s\n' "$MODE" "$(date -u)" >/dev/console || true
-install -m 0644 /opt/kvstore/infra/application/m3-diagnostics.service \
-  /etc/systemd/system/kvstore-m3-diagnostics.service
-install -m 0644 /opt/kvstore/infra/application/m3-diagnostics.timer \
-  /etc/systemd/system/kvstore-m3-diagnostics.timer
+if [[ -f /etc/systemd/system/kvstore-m3-diagnostics.timer ]]; then
+  systemctl disable --now kvstore-m3-diagnostics.timer
+fi
+rm -f /etc/systemd/system/kvstore-m3-diagnostics.timer \
+  /etc/systemd/system/kvstore-m3-diagnostics.service \
+  /opt/kvstore/infra/application/m3-diagnostics.sh \
+  /opt/kvstore/infra/application/m3-diagnostics.timer \
+  /opt/kvstore/infra/application/m3-diagnostics.service
 systemctl daemon-reload
-systemctl enable --now kvstore-m3-diagnostics.timer
-diagnostic_role="$MODE"
-if [[ "$MODE" == replica ]]; then
-  diagnostic_role="replica-$REPLICA_HOST"
-fi
-if ! printf 'M3 setup reached diagnostic initialization at %s\n' "$(date -u)" | \
-    aws --region "$AWS_DEFAULT_REGION" s3 cp - \
-      "s3://$ARTIFACT_BUCKET/diagnostics/latest-$diagnostic_role-boot.txt" \
-      --sse AES256 --only-show-errors; then
-  echo "Could not upload M3 boot marker for $diagnostic_role" >&2
-fi
 
 install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
 

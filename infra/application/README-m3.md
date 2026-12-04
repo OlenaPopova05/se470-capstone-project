@@ -35,4 +35,4 @@ The workflow's successful GET checks exercise the configured read quorum. With R
 
 Service names are kvstore-m3-refresh.service, kvstore-m3-coordinator.service, kvstore-m3-replica@shard-1.service, kvstore-m3-replica@shard-2.service, kvstore-m3-kafka.service, and kvstore-m3-topics.service. After testing, delete the application stack as planned. The versioned S3 bucket must be emptied of **all object versions** before its stack can be deleted.
 
-The template and scripts passed local static validation, and the M3 Python archive was built and inspected. The Academy lab is off, so a live AWS deployment has not yet been performed.
+The M3 stack was deployed in AWS Academy. The [follower outage and recovery record](../../docs/evidence/m3-follower-recovery-20261204.md) reports `UPDATE_COMPLETE`, successful writes and `R=3` reads on both logical shards, an explicit `503` while a follower host was stopped, and successful reads after it restarted. The [M3 YCSB result](../../benchmark/ycsb/results/20261203T225652Z-96178/summary.md) records 1,000 successful inserts and 5,000 successful reads. These are recorded runs, not a live status check of the current lab session.

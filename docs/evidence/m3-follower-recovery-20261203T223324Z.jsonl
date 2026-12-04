@@ -1,0 +1,26 @@
+{"at": "2026-12-03T22:33:26.891507+00:00", "coordinator": "http://44.204.177.84:8080", "event": "setup", "instance": "i-0f463c1e8d7c4c4d6", "log": "/private/tmp/m3-follower-recovery-20261203T223324Z.jsonl", "quorum": 3}
+{"at": "2026-12-03T22:33:27.149500+00:00", "body": {"status": "healthy"}, "event": "http", "method": "GET", "status": 200, "url": "http://44.204.177.84:8080/health"}
+{"at": "2026-12-03T22:33:27.395360+00:00", "body": {"status": "ready"}, "event": "http", "method": "GET", "status": 200, "url": "http://44.204.177.84:8080/ready"}
+{"at": "2026-12-03T22:33:27.629185+00:00", "body": {"partition_key": "id", "table_name": "m3failure_20261203T223327_93690"}, "event": "http", "method": "POST", "status": 201, "url": "http://44.204.177.84:8080/tables"}
+{"at": "2026-12-03T22:33:27.894954+00:00", "body": {"key": "before1", "table_name": "m3failure_20261203T223327_93690", "value": {"phase": "before", "shard": "shard-1"}}, "event": "http", "method": "PUT", "status": 201, "url": "http://44.204.177.84:8080/tables/m3failure_20261203T223327_93690/records/before1"}
+{"at": "2026-12-03T22:33:28.139609+00:00", "body": {"key": "before1", "table_name": "m3failure_20261203T223327_93690", "value": {"phase": "before", "shard": "shard-1"}}, "event": "http", "method": "GET", "status": 200, "url": "http://44.204.177.84:8080/tables/m3failure_20261203T223327_93690/records/before1"}
+{"at": "2026-12-03T22:33:28.403570+00:00", "body": {"key": "before0", "table_name": "m3failure_20261203T223327_93690", "value": {"phase": "before", "shard": "shard-2"}}, "event": "http", "method": "PUT", "status": 201, "url": "http://44.204.177.84:8080/tables/m3failure_20261203T223327_93690/records/before0"}
+{"at": "2026-12-03T22:33:28.647344+00:00", "body": {"key": "before0", "table_name": "m3failure_20261203T223327_93690", "value": {"phase": "before", "shard": "shard-2"}}, "event": "http", "method": "GET", "status": 200, "url": "http://44.204.177.84:8080/tables/m3failure_20261203T223327_93690/records/before0"}
+{"at": "2026-12-03T22:33:28.648228+00:00", "event": "baseline_ready", "records": {"shard-1": {"before": "before1", "during": "during0"}, "shard-2": {"before": "before0", "during": "during1"}}, "table": "m3failure_20261203T223327_93690"}
+{"at": "2026-12-03T22:33:29.822865+00:00", "event": "stop_requested", "instance": "i-0f463c1e8d7c4c4d6"}
+{"at": "2026-12-03T22:33:30.647891+00:00", "event": "instance_state", "instance": "i-0f463c1e8d7c4c4d6", "state": "stopping"}
+{"at": "2026-12-03T22:35:10.264785+00:00", "event": "instance_state", "instance": "i-0f463c1e8d7c4c4d6", "state": "stopped"}
+{"at": "2026-12-03T22:35:10.503305+00:00", "body": {"error": "service_unavailable", "message": "Required read quorum is unavailable"}, "event": "quorum_unavailable", "shard": "shard-1", "status": 503}
+{"at": "2026-12-03T22:35:10.744353+00:00", "body": {"error": "service_unavailable", "message": "Required read quorum is unavailable"}, "event": "quorum_unavailable", "shard": "shard-2", "status": 503}
+{"at": "2026-12-03T22:35:11.009661+00:00", "body": {"key": "during0", "table_name": "m3failure_20261203T223327_93690", "value": {"phase": "during", "shard": "shard-1"}}, "event": "http", "method": "PUT", "status": 201, "url": "http://44.204.177.84:8080/tables/m3failure_20261203T223327_93690/records/during0"}
+{"at": "2026-12-03T22:35:11.009935+00:00", "event": "write_without_follower", "key": "during0", "shard": "shard-1"}
+{"at": "2026-12-03T22:35:11.271162+00:00", "body": {"key": "during1", "table_name": "m3failure_20261203T223327_93690", "value": {"phase": "during", "shard": "shard-2"}}, "event": "http", "method": "PUT", "status": 201, "url": "http://44.204.177.84:8080/tables/m3failure_20261203T223327_93690/records/during1"}
+{"at": "2026-12-03T22:35:11.271586+00:00", "event": "write_without_follower", "key": "during1", "shard": "shard-2"}
+{"at": "2026-12-03T22:35:13.759914+00:00", "event": "start_requested", "instance": "i-0f463c1e8d7c4c4d6"}
+{"at": "2026-12-03T22:35:14.575120+00:00", "event": "instance_state", "instance": "i-0f463c1e8d7c4c4d6", "state": "pending"}
+{"at": "2026-12-03T22:35:20.619559+00:00", "event": "instance_state", "instance": "i-0f463c1e8d7c4c4d6", "state": "running"}
+{"at": "2026-12-03T22:35:38.738471+00:00", "event": "quorum_recovered", "key": "during1", "phase": "during", "shard": "shard-2", "status": 200}
+{"at": "2026-12-03T22:35:38.988949+00:00", "event": "quorum_recovered", "key": "before0", "phase": "before", "shard": "shard-2", "status": 200}
+{"at": "2026-12-03T22:35:39.224789+00:00", "event": "quorum_recovered", "key": "before1", "phase": "before", "shard": "shard-1", "status": 200}
+{"at": "2026-12-03T22:35:39.462117+00:00", "event": "quorum_recovered", "key": "during0", "phase": "during", "shard": "shard-1", "status": 200}
+{"at": "2026-12-03T22:35:39.463123+00:00", "event": "test_passed", "explanation": "Writes made while follower C was stopped are readable at R=3 after restart", "instance": "i-0f463c1e8d7c4c4d6", "table": "m3failure_20261203T223327_93690"}

@@ -5,6 +5,11 @@ if [[ $# -ne 1 || ! "$1" =~ ^https?://[^/]+/?$ ]]; then
   echo 'Usage: bash benchmark/ycsb/run.sh http://COORDINATOR_PUBLIC_IP:8080' >&2
   exit 2
 fi
+milestone=${MILESTONE:-2}
+if [[ "$milestone" != 2 && "$milestone" != 3 ]]; then
+  echo 'MILESTONE must be 2 or 3' >&2
+  exit 2
+fi
 for tool in java mvn curl awk tee shasum; do
   command -v "$tool" >/dev/null || { echo "Missing required command: $tool" >&2; exit 2; }
 done
@@ -14,7 +19,7 @@ repo_root=$(cd "$script_dir/../.." && pwd)
 cd "$repo_root"
 coordinator_url=${1%/}
 stamp=$(date -u '+%Y%m%dT%H%M%SZ')
-table="ycsb_m2_${stamp}_$$"
+table="ycsb_m${milestone}_${stamp}_$$"
 results_dir="$script_dir/results/$stamp-$$"
 mkdir -p "$results_dir"
 
@@ -27,6 +32,7 @@ curl -fsS --max-time 5 "$coordinator_url/health" >/dev/null
 cat > "$results_dir/environment.txt" <<EOF
 UTC run: $stamp
 Git revision: $(git -C "$repo_root" rev-parse HEAD)
+Milestone: $milestone
 Coordinator: $coordinator_url
 Region: us-east-1
 Shards: 2
@@ -41,6 +47,16 @@ Client threads: $threads
 Workload source SHA-256: $(shasum -a 256 "$script_dir/workload-m2.properties" | awk '{print $1}')
 Binding source SHA-256: $(shasum -a 256 "$script_dir/src/main/java/edu/capstone/ycsb/KvstoreDB.java" | awk '{print $1}')
 EOF
+if [[ "$milestone" == 3 ]]; then
+  cat >> "$results_dir/environment.txt" <<EOF
+Replication strategy: single-leader
+Replication factor N: 3
+Write quorum W: 1
+Read quorum R: ${READ_QUORUM:-not verified}
+Replica host EC2 type: ${REPLICA_INSTANCE_TYPE:-not verified}
+Kafka broker EC2 type: ${BROKER_INSTANCE_TYPE:-not verified}
+EOF
+fi
 cp "$script_dir/workload-m2.properties" "$results_dir/workload-m2.properties"
 
 # Maven resolves YCSB core and packages this repository's REST adapter.

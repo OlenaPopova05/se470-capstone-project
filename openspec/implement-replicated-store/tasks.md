@@ -45,6 +45,6 @@ Complete these groups in order. Each group should leave a reviewable behavior be
 
 - [x] Extend CloudFormation and the CI/CD workflow for the chosen replica placement, private Kafka connectivity, native process services, persistent application directories across updates, and appropriate health checks.
 - [ ] Deploy in AWS Academy and demonstrate two logical shards with three ready replicas each, write routing, read distribution, follower restart and offset replay, and explicit quorum failure.
-- [ ] Run YCSB with the saved M2 workload under comparable conditions; retain raw output, environment details, throughput, p95, p99, and an explained M2/M3 comparison.
+- [x] Run YCSB with the saved M2 workload under comparable conditions; retain raw output, environment details, throughput, p95, p99, and an explained M2/M3 comparison.
 - [ ] Update README with local and AWS startup, verification commands, what changed since M2, failure semantics, and benchmark reproduction.
 - [ ] Record an AI architecture critique, accept or reject two or three points with reasons, and prepare the ADR/implementation/benchmark defense walkthrough.

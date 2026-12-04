@@ -29,7 +29,6 @@ cp "$repo_root/infra/application/refresh.sh" "$build_dir/infra/application/refre
 cp "$repo_root/infra/application/kvstore-refresh.service" "$build_dir/infra/application/kvstore-refresh.service"
 cp "$repo_root"/infra/application/m3-*.sh "$build_dir/infra/application/"
 cp "$repo_root"/infra/application/m3-*.service "$build_dir/infra/application/"
-cp "$repo_root"/infra/application/m3-*.timer "$build_dir/infra/application/"
 cp "$repo_root/config/m3-topology.example.json" "$build_dir/config/"
 tar -czf "$output_path" -C "$build_dir" kvstore requirements.txt infra wheels config
 echo "$output_path"

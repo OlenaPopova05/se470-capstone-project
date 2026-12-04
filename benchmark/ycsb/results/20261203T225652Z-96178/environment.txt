@@ -1,0 +1,22 @@
+UTC run: 20261203T225652Z
+Git revision: 87a543337c77ba2b6ddbc8f3753348f49f673aea
+Milestone: 3
+Coordinator: http://44.204.177.84:8080
+Region: us-east-1
+Shards: 2
+EC2 type: t3.micro
+Client OS: Darwin 25.6.0 arm64
+Java: openjdk version "21.0.10" 2026-01-20
+YCSB core: 0.17.0
+Table: ycsb_m3_20261203T225652Z_96178
+Record count: 1000
+Read operation count: 5000
+Client threads: 4
+Workload source SHA-256: 4168ddb59df9b4b6f0bc21ad2a0504661fec5a5a54d763d8d4f01a2c3f26c735
+Binding source SHA-256: 954eebaa3c06b755e3d75c083f0182048ea211ef1e7c7c254523e18861a9a2f0
+Replication strategy: single-leader
+Replication factor N: 3
+Write quorum W: 1
+Read quorum R: 3
+Replica host EC2 type: t3.small
+Kafka broker EC2 type: t3.small
