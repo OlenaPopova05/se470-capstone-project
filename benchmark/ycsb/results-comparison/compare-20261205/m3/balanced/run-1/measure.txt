@@ -1,0 +1,46 @@
+Command line: -t -db edu.capstone.ycsb.KvstoreDB -P /Users/olenapopova/Documents/GitHub/se470-capstone-project/benchmark/ycsb/results-comparison/compare-20261205/m3/balanced/run-1/workload.properties -p kvstore.url=http://3.85.103.217:8080 -p table=ycsb_m3_20261205T080244Z_13032 -threads 4
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+[OVERALL], RunTime(ms), 335686
+[OVERALL], Throughput(ops/sec), 29.789743986940177
+[TOTAL_GCS_G1_Young_Generation], Count, 4
+[TOTAL_GC_TIME_G1_Young_Generation], Time(ms), 21
+[TOTAL_GC_TIME_%_G1_Young_Generation], Time(%), 0.0062558462372574375
+[TOTAL_GCS_G1_Concurrent_GC], Count, 0
+[TOTAL_GC_TIME_G1_Concurrent_GC], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Concurrent_GC], Time(%), 0.0
+[TOTAL_GCS_G1_Old_Generation], Count, 0
+[TOTAL_GC_TIME_G1_Old_Generation], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Old_Generation], Time(%), 0.0
+[TOTAL_GCs], Count, 4
+[TOTAL_GC_TIME], Time(ms), 21
+[TOTAL_GC_TIME_%], Time(%), 0.0062558462372574375
+[READ], Operations, 5072
+[READ], AverageLatency(us), 126005.28075709779
+[READ], MinLatency(us), 117760
+[READ], MaxLatency(us), 467711
+[READ], 50thPercentileLatency(us), 124223
+[READ], 95thPercentileLatency(us), 137599
+[READ], 99thPercentileLatency(us), 157567
+[READ], Return=OK, 5072
+[CLEANUP], Operations, 4
+[CLEANUP], AverageLatency(us), 1.5
+[CLEANUP], MinLatency(us), 1
+[CLEANUP], MaxLatency(us), 2
+[CLEANUP], 50thPercentileLatency(us), 1
+[CLEANUP], 95thPercentileLatency(us), 2
+[CLEANUP], 99thPercentileLatency(us), 2
+[INSERT], Operations, 4928
+[INSERT], AverageLatency(us), 140121.3896103896
+[INSERT], MinLatency(us), 128960
+[INSERT], MaxLatency(us), 477183
+[INSERT], 50thPercentileLatency(us), 137343
+[INSERT], 95thPercentileLatency(us), 154623
+[INSERT], 99thPercentileLatency(us), 180607
+[INSERT], Return=OK, 4928

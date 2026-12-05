@@ -1,0 +1,16 @@
+{
+  "operations": 10000,
+  "successful": 10000,
+  "error_rate": 0.0,
+  "throughput_ops_s": 28.492788475236917,
+  "latency_ms": {
+    "INSERT": {
+      "count": 10000,
+      "average": 140.1213376,
+      "p50": 137.727,
+      "p95": 151.167,
+      "p99": 170.239
+    }
+  },
+  "completed_utc": "2026-12-05T07:37:51+00:00"
+}

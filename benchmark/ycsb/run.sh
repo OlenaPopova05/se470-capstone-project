@@ -60,11 +60,11 @@ fi
 cp "$script_dir/workload-m2.properties" "$results_dir/workload-m2.properties"
 
 # Maven resolves YCSB core and packages this repository's REST adapter.
-maven_args=()
+maven_args=(-q -f "$script_dir/pom.xml")
 if [[ -n "${MAVEN_REPO_LOCAL:-}" ]]; then
   maven_args+=("-Dmaven.repo.local=$MAVEN_REPO_LOCAL")
 fi
-mvn -q -f "$script_dir/pom.xml" "${maven_args[@]}" package \
+mvn "${maven_args[@]}" package \
   org.apache.maven.plugins:maven-dependency-plugin:3.9.0:build-classpath \
   -Dmdep.outputFile="$script_dir/target/classpath.txt"
 classpath="$script_dir/target/classes:$(cat "$script_dir/target/classpath.txt")"

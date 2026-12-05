@@ -71,3 +71,79 @@ The captured [M3 result and comparison](results/20261203T225652Z-96178/summary.m
 used the same workload, binding code, client OS, Java version, and thread count
 as the [M2 baseline](results/20261120T001527Z-81647/summary.md). Its summary
 explains the remaining server and network differences.
+
+## New four-scenario M2/M3 comparison
+
+The completed single-run experiment is recorded in the
+[fresh M2/M3 comparison](results-comparison/compare-20261205/comparison.md),
+with separate [M2](results-comparison/compare-20261205/m2/summary.md) and
+[M3](results-comparison/compare-20261205/m3/summary.md) reports.
+
+Use `run_comparison.py` for the new experiment. It does not use the historical
+M2 or M3 result as a baseline. Run the same four scenarios once against each
+milestone, from the same client and network. Do not call the custom
+mixed scenarios YCSB Workload A or B: those standard workloads use UPDATE,
+which this API does not support.
+
+| Scenario | Measured READ | Measured INSERT | Initial records in measured table |
+| --- | ---: | ---: | ---: |
+| `insert-only` | 0% | 100% | 0 |
+| `read-only` | 100% | 0% | 10,000 |
+| `read-heavy` | 95% | 5% | 10,000 |
+| `balanced` | 50% | 50% | 10,000 |
+
+Every measured phase uses four YCSB threads, 10,000 operations, ten 100-byte
+fields, and Zipfian key selection for reads. The proportions are probabilities;
+the exact READ and INSERT counts are recorded in each result. YCSB assigns new
+keys to mixed-workload INSERTs, beginning after the 10,000 preloaded keys. The
+runner verifies that every requested operation returned `OK` and reports
+throughput, average latency, p50, p95, p99, and error rate. It uses the YCSB
+HDR histogram measurement type for the three percentiles.
+
+Each repetition first warms the server with 1,000 inserts and 1,000 reads on a
+separate table. The measured table is then created fresh. For `insert-only`, its
+10,000 inserts are the measured phase. For the other scenarios, the runner first
+loads 10,000 records into the measured table; that preload is excluded from the
+reported phase. Tables are unique per repetition, so logical initial table
+contents match, but the deployment-wide database is not reset between runs.
+
+After deploying M2 and obtaining the current Coordinator URL, run or resume the
+entire suite with one command:
+
+```sh
+python3 benchmark/ycsb/run_comparison_suite.py \
+  --milestone 2 --url http://CURRENT_COORDINATOR_PUBLIC_IP:8080 \
+  --experiment-id compare-20261205
+```
+
+The suite defaults to one run per scenario, skips successful runs, and stops at
+an incomplete result for inspection. Use `--repeats 3` only for a separate
+repeatability experiment. To run just one scenario instead:
+
+```sh
+python3 benchmark/ycsb/run_comparison.py \
+  --milestone 2 --url http://CURRENT_COORDINATOR_PUBLIC_IP:8080 \
+  --scenario insert-only --repeat 1 --experiment-id compare-20261205
+```
+
+After M2 is complete, deploy M3 with strict `N=3, W=1, R=3` and run the suite
+with `--milestone 3` and its current
+Coordinator URL. Keep the `--experiment-id` unchanged so both sets are grouped
+under `results-comparison/<experiment-id>/m2/` and `m3/`. The runner saves raw
+warm-up, preload, and measurement output, the workload file, environment
+metadata, and a machine-readable summary for every run. Save the actual EC2
+types and CPU credit mode from CloudFormation, and CloudWatch `CPUCreditBalance`
+and `CPUUtilization` over each measurement window. If credits deplete and CPU is
+throttled, label that run diagnostic and repeat it under controlled conditions.
+Compare only the fresh runs. One run per scenario does not measure variability,
+so do not infer a stable performance difference from a small observed gap.
+
+After all four runs for a milestone finish, generate its Markdown summary with:
+
+```sh
+python3 benchmark/ycsb/summarize_comparison.py \
+  --experiment-id compare-20261205 --milestone 2
+```
+
+Use `--milestone 3` after the M3 suite. The report treats each scenario as one
+observation. Add `--repeats 3` only if both milestones use three repeats.

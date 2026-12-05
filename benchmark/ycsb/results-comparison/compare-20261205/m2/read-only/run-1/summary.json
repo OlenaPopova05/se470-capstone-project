@@ -1,0 +1,16 @@
+{
+  "operations": 10000,
+  "successful": 10000,
+  "error_rate": 0.0,
+  "throughput_ops_s": 30.55907833819732,
+  "latency_ms": {
+    "READ": {
+      "count": 10000,
+      "average": 130.6247936,
+      "p50": 125.503,
+      "p95": 151.551,
+      "p99": 208.767
+    }
+  },
+  "completed_utc": "2026-12-04T22:53:17+00:00"
+}
