@@ -1,0 +1,38 @@
+# Implementation Tasks — Milestone 4
+
+## 1. Specification and delivery preparation
+
+- [x] Review the four accepted ADRs and this OpenSpec before application work.
+- [x] Before changing handlers, update the internal OpenAPI read/repair contract for the original timestamp and integrity failures. Verify the existing external record contract.
+- [x] Prepare local startup and the CloudFormation/CI delivery path for the monitoring host, private scrape endpoints, dashboard, rules and alert receiver.
+- [x] Verify monitoring containers start locally and load their provisioned configuration.
+- [x] Check Academy access, resource offerings and supported authorization checks without deploying. See the [Academy verification evidence](academy-verification.md).
+
+## 2. Record conflict resolution
+
+- [ ] Initialize a fresh M4 schema. Persist the original leader timestamp with active values (including JSON null) and tombstones.
+- [ ] Within one deployment, verify catalog persistence on Coordinator restart, leader reconciliation after an uncertain publication, and follower catch-up from its saved checkpoint after writes during its outage. Verify full replay after follower database loss and explicit failure if required history is missing.
+- [ ] Apply the common LWW comparison to replay, quorum reads, repair scheduling and conditional repair. Preserve the original event across retries.
+- [ ] Exercise both arrival orders, timestamp/UUID ties, clock rollback, corrupt identities, deletion and recreation. Verify atomic checkpoint advancement and repair followed by replay.
+
+## 3. Observability, SLOs and alerts
+
+- [ ] Instrument Coordinator requests and replica operations, including failures. Add trace-linked JSON logs for MCP/REST, fan-out, repair, Kafka publication and consumption. Verify a request can be reconstructed without disclosing values or credentials.
+- [ ] Provision the dashboard for cluster health, quorum, p50/p95/p99, ops/s, error rates, lag in events and seconds, shard size/traffic and repair outcomes. Check sparse, missing and idle observations.
+- [ ] Create and preload fresh YCSB tables as required by each scenario. Run the four M3 workloads on M4 under comparable conditions and capture client and server measurements simultaneously. Evaluate READ/CREATE targets per measured phase and availability by operation group over the active session. Retain counts, raw evidence and environment differences.
+- [ ] Calibrate the server p99 rule and demonstrate firing and recovery under load. Stop host C and record node/quorum detection times and continued write behavior, then restart C and verify catch-up and strict reads before teardown. Pause a follower under writes and verify the lag alert and catch-up. Record timings from injection through notification.
+
+- [ ] Route node-down, high-p99 and replication-lag alerts to the configured receiver. Verify receipt of firing and resolved notifications for each rule.
+
+## 4. MCP access
+
+- [ ] Publish the four tool schemas, structured outcomes, payload limit and operator-owned per-table policy. Reuse Coordinator REST semantics and implement fail-closed checks before dispatch.
+- [ ] Configure and verify table/key-specific DELETE confirmation in the selected MCP client. Test forbidden access without upstream calls, ambiguous HEAD 404, active null, duplicate CREATE, uncertain writes and untrusted instructions in stored values.
+- [ ] After deployment, register at least two demo tables through the Coordinator and seed the required test data. Demonstrate all four tools with a real client using different grants on those tables. Retain a redacted transcript.
+
+## 5. Hand-in
+
+- [ ] Deploy the full M4 stack in one AWS Academy session. Verify the live instance count, session cost when available, S3 artifact retrieval, private metrics and broker-health scrapes, and delivery to the alert receiver. Record the [live verification evidence](academy-verification.md).
+
+- [ ] Update the README with local/AWS startup, permissions, verification, recovery boundaries, teardown and changes since M3. Save dashboard, alert delivery, MCP and benchmark evidence before tearing down the deployment at the end of the session.
+- [ ] Prepare the ADR and implementation walkthroughs and working demo. Record the AI architecture critique transcript and accept or refute two or three points with reasons.

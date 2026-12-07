@@ -30,3 +30,10 @@ ADRs are grouped by the milestone in which the decision was made. The status of 
 - [Coordinator state management](milestone-3/coordinator-state-management.md)
 - [Read repair strategy](milestone-3/read-repair-strategy.md)
 - [Kafka deployment and durability](milestone-3/kafka-deployment-and-durability.md)
+
+## Milestone 4 — Observability, conflict resolution and agent access
+
+- [Metrics and observability stack](milestone-4/metrics-and-observability.md)
+- [Service-level objectives and alert thresholds](milestone-4/service-level-objectives.md)
+- [MCP tools and table permissions](milestone-4/mcp-access.md)
+- [Last-write-wins conflict resolution](milestone-4/last-write-wins.md)
