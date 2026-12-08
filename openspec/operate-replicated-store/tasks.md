@@ -10,10 +10,10 @@
 
 ## 2. Record conflict resolution
 
-- [ ] Initialize a fresh M4 schema. Persist the original leader timestamp with active values (including JSON null) and tombstones.
-- [ ] Within one deployment, verify catalog persistence on Coordinator restart, leader reconciliation after an uncertain publication, and follower catch-up from its saved checkpoint after writes during its outage. Verify full replay after follower database loss and explicit failure if required history is missing.
-- [ ] Apply the common LWW comparison to replay, quorum reads, repair scheduling and conditional repair. Preserve the original event across retries.
-- [ ] Exercise both arrival orders, timestamp/UUID ties, clock rollback, corrupt identities, deletion and recreation. Verify atomic checkpoint advancement and repair followed by replay.
+- [x] Initialize a fresh M4 schema. Persist the original leader timestamp with active values (including JSON null) and tombstones.
+- [x] Verify locally within one deployment that the Coordinator catalog persists after restart, the leader reconciles an uncertain publication, and a follower catches up from its saved checkpoint after writes during its outage. Verify full replay after follower database loss and explicit failure if required history is missing.
+- [x] Apply the common LWW comparison to replay, quorum reads, repair scheduling and conditional repair. Preserve the original event across retries.
+- [x] Exercise both arrival orders, timestamp/UUID ties, clock rollback, corrupt identities, deletion and recreation. Verify atomic checkpoint advancement and repair followed by replay.
 
 ## 3. Observability, SLOs and alerts
 

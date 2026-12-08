@@ -22,7 +22,8 @@ from kvstore.follower import FollowerConsumer
 from kvstore.kafka_log import KafkaLog, LogUnavailable
 from kvstore.leader import LeaderWriter
 from kvstore.models import CreateRecordRequest, Record, RepairRequest, RepairResponse
-from kvstore.sqlite_store import SQLiteReplicaStore, VersionConflict
+from kvstore.quorum import RecordIntegrityError
+from kvstore.sqlite_store import SQLiteReplicaStore
 
 
 LOG = logging.getLogger(__name__)
@@ -176,8 +177,8 @@ def create_replica_app(
             raise APIError(503, "service_unavailable", "Replica is recovering")
         try:
             status = service.store.apply_repair(**body.model_dump())
-        except VersionConflict as error:
-            raise APIError(409, "conflict", "Conflicting replica version") from error
+        except RecordIntegrityError as error:
+            raise APIError(409, "record_integrity_conflict", str(error)) from error
         except ValueError as error:
             raise APIError(400, "bad_request", str(error)) from error
         return {"status": status}

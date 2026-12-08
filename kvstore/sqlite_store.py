@@ -5,9 +5,9 @@ import sqlite3
 from pathlib import Path
 from threading import RLock
 from typing import Any, Literal
-from uuid import UUID
 
 from kvstore.event import MutationEvent
+from kvstore.quorum import RecordIntegrityError, check_event_integrity, parse_state, state_order
 
 
 class ReplicaStateError(RuntimeError):
@@ -18,18 +18,16 @@ class LogGap(ReplicaStateError):
     """The supplied offset skips an unprocessed log entry."""
 
 
-class VersionConflict(ReplicaStateError):
-    """Two different mutations claim the same record version."""
-
-
 ApplyResult = Literal["applied", "duplicate", "outdated"]
 
 
-def _json_text(value: Any) -> str:
-    try:
-        return json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":"))
-    except (TypeError, ValueError) as error:
-        raise ValueError("Value must be valid JSON") from error
+def _record_state(value: Any, version: int, timestamp: str, event_id: str,
+                  is_deleted: bool) -> dict[str, Any]:
+    state = {"state": "deleted" if is_deleted else "active", "version": version,
+             "timestamp": timestamp, "event_id": event_id}
+    if not is_deleted:
+        state["value"] = value
+    return state
 
 
 class SQLiteReplicaStore:
@@ -55,7 +53,7 @@ class SQLiteReplicaStore:
                 if not {"records", "checkpoints"}.issubset(names):
                     raise ReplicaStateError("Existing replica database has an incomplete schema")
                 self._db.execute(
-                    "SELECT table_name, record_key, value_json, version, event_id, is_deleted "
+                    "SELECT table_name, record_key, value_json, version, timestamp, event_id, is_deleted "
                     "FROM records LIMIT 0"
                 )
                 self._db.execute(
@@ -68,6 +66,7 @@ class SQLiteReplicaStore:
                         record_key TEXT NOT NULL,
                         value_json TEXT,
                         version INTEGER NOT NULL CHECK (version >= 1),
+                        timestamp TEXT NOT NULL,
                         event_id TEXT NOT NULL,
                         is_deleted INTEGER NOT NULL CHECK (is_deleted IN (0, 1)),
                         PRIMARY KEY (table_name, record_key)
@@ -100,55 +99,56 @@ class SQLiteReplicaStore:
     def get_state(self, table_name: str, key: str) -> dict[str, Any]:
         with self._lock:
             row = self._db.execute(
-                "SELECT value_json, version, event_id, is_deleted FROM records "
+                "SELECT value_json, version, timestamp, event_id, is_deleted FROM records "
                 "WHERE table_name=? AND record_key=?",
                 (table_name, key),
             ).fetchone()
         if row is None:
             return {"state": "unknown"}
-        value_json, version, event_id, is_deleted = row
-        if is_deleted:
-            return {"state": "deleted", "version": version, "event_id": event_id}
-        return {"state": "active", "version": version, "event_id": event_id, "value": json.loads(value_json)}
+        value_json, version, timestamp, event_id, is_deleted = row
+        value = None if is_deleted else json.loads(value_json)
+        return _record_state(value, version, timestamp, event_id, bool(is_deleted))
+
+    def _apply_state(self, table_name: str, key: str, incoming: dict[str, Any]) -> ApplyResult:
+        """Compare and store state inside the caller's write transaction."""
+        current = self.get_state(table_name, key)
+        if current.get("event_id") == incoming["event_id"]:
+            check_event_integrity(current, incoming)
+            return "duplicate"
+        if state_order(incoming) < state_order(current):
+            return "outdated"
+
+        is_deleted = incoming["state"] == "deleted"
+        value_json = None if is_deleted else json.dumps(
+            incoming["value"], allow_nan=False, sort_keys=True, separators=(",", ":")
+        )
+        self._db.execute(
+            "INSERT INTO records (table_name, record_key, value_json, version, timestamp, event_id, is_deleted) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(table_name, record_key) DO UPDATE SET "
+            "value_json=excluded.value_json, version=excluded.version, timestamp=excluded.timestamp, "
+            "event_id=excluded.event_id, is_deleted=excluded.is_deleted",
+            (table_name, key, value_json, incoming["version"], incoming["timestamp"],
+             incoming["event_id"], int(is_deleted)),
+        )
+        return "applied"
 
     def apply_repair(
-        self, *, table_name: str, key: str, value: Any, version: int,
+        self, *, table_name: str, key: str, value: Any, version: int, timestamp: str,
         event_id: str, is_deleted: bool,
     ) -> Literal["applied", "ignored"]:
         """Copy a newer state atomically without changing the Kafka checkpoint."""
-        if not table_name or not key or type(version) is not int or version < 1 or type(is_deleted) is not bool:
-            raise ValueError("Invalid repair identity or version")
-        try:
-            UUID(event_id)
-        except (ValueError, TypeError, AttributeError) as error:
-            raise ValueError("Event ID must be a UUID") from error
+        if not table_name or not key or type(is_deleted) is not bool:
+            raise ValueError("Invalid repair identity or deletion flag")
         if is_deleted and value is not None:
             raise ValueError("Deleted repair must not contain a value")
-        value_json = None if is_deleted else _json_text(value)
+        incoming = parse_state(_record_state(value, version, timestamp, event_id, is_deleted))
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
-                row = self._db.execute(
-                    "SELECT value_json, version, event_id, is_deleted FROM records "
-                    "WHERE table_name=? AND record_key=?", (table_name, key),
-                ).fetchone()
-                if row is None or version > row[1]:
-                    self._db.execute(
-                        "INSERT INTO records (table_name, record_key, value_json, version, event_id, is_deleted) "
-                        "VALUES (?, ?, ?, ?, ?, ?) "
-                        "ON CONFLICT(table_name, record_key) DO UPDATE SET "
-                        "value_json=excluded.value_json, version=excluded.version, "
-                        "event_id=excluded.event_id, is_deleted=excluded.is_deleted",
-                        (table_name, key, value_json, version, event_id, int(is_deleted)),
-                    )
-                    result: Literal["applied", "ignored"] = "applied"
-                elif version < row[1] or (row[2] == event_id and row[3] == int(is_deleted)
-                                             and row[0] == value_json):
-                    result = "ignored"
-                else:
-                    raise VersionConflict(f"Conflicting version {version} for ({table_name}, {key})")
+                result = self._apply_state(table_name, key, incoming)
                 self._db.execute("COMMIT")
-                return result
+                return "applied" if result == "applied" else "ignored"
             except Exception:
                 if self._db.in_transaction:
                     self._db.execute("ROLLBACK")
@@ -198,6 +198,7 @@ class SQLiteReplicaStore:
         operation: Literal["PUT", "DELETE"],
         value: Any,
         version: int,
+        timestamp: str,
         event_id: str,
     ) -> ApplyResult:
         """Apply one log entry and its next offset in the same transaction."""
@@ -205,14 +206,7 @@ class SQLiteReplicaStore:
             raise ValueError("Invalid log position or record identity")
         if operation not in ("PUT", "DELETE") or operation == "DELETE" and value is not None:
             raise ValueError("Invalid mutation operation or DELETE value")
-        if isinstance(version, bool) or not isinstance(version, int) or version < 1:
-            raise ValueError("Version must be a positive integer")
-        try:
-            UUID(event_id)
-        except (ValueError, TypeError, AttributeError) as error:
-            raise ValueError("Event ID must be a UUID") from error
-        value_json = None if operation == "DELETE" else _json_text(value)
-        is_deleted = int(operation == "DELETE")
+        incoming = parse_state(_record_state(value, version, timestamp, event_id, operation == "DELETE"))
 
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
@@ -224,27 +218,19 @@ class SQLiteReplicaStore:
                 if offset > current_offset:
                     raise LogGap(f"Expected offset {current_offset}, received {offset}")
 
-                row = self._db.execute(
-                    "SELECT value_json, version, event_id, is_deleted FROM records "
-                    "WHERE table_name=? AND record_key=?",
-                    (table_name, key),
+                pending = self._db.execute(
+                    "SELECT payload FROM pending_publication WHERE event_id=?", (event_id,)
                 ).fetchone()
-                if row is None or version > row[1]:
-                    self._db.execute(
-                        "INSERT INTO records (table_name, record_key, value_json, version, event_id, is_deleted) "
-                        "VALUES (?, ?, ?, ?, ?, ?) "
-                        "ON CONFLICT(table_name, record_key) DO UPDATE SET "
-                        "value_json=excluded.value_json, version=excluded.version, "
-                        "event_id=excluded.event_id, is_deleted=excluded.is_deleted",
-                        (table_name, key, value_json, version, event_id, is_deleted),
+                if pending:
+                    staged = MutationEvent.from_bytes(pending[0])
+                    if (staged.topic, staged.table_name, staged.key) != (topic, table_name, key):
+                        raise RecordIntegrityError("Event identity has conflicting immutable fields")
+                    check_event_integrity(
+                        _record_state(staged.value, staged.version, staged.timestamp, staged.event_id,
+                                      staged.operation == "DELETE"),
+                        incoming,
                     )
-                    result: ApplyResult = "applied"
-                elif version < row[1]:
-                    result = "outdated"
-                elif row[2] == event_id and row[3] == is_deleted and row[0] == value_json:
-                    result = "duplicate"
-                else:
-                    raise VersionConflict(f"Conflicting version {version} for ({table_name}, {key})")
+                result = self._apply_state(table_name, key, incoming)
 
                 self._db.execute(
                     "INSERT INTO checkpoints (topic, partition_id, next_offset) VALUES (?, ?, ?) "

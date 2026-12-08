@@ -976,7 +976,7 @@ components:
     MutationTimestamp:
       type: string
       format: date-time
-      pattern: '(Z|[+]00:00)$'
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+]00:00)$'
       description: Original UTC timestamp assigned by the leader and preserved during replay and repair.
 
     RepairResponse:

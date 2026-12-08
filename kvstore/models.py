@@ -57,9 +57,10 @@ class RepairRequest(BaseModel):
     table_name: str = Field(pattern=TABLE_NAME_PATTERN)
     key: str = Field(pattern=r"^[A-Za-z0-9_-]+$")
     value: Any
-    version: int = Field(ge=1)
+    version: int = Field(ge=1, strict=True)
+    timestamp: str
     event_id: str
-    is_deleted: bool
+    is_deleted: bool = Field(strict=True)
 
 
 class RepairResponse(BaseModel):

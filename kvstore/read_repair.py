@@ -27,6 +27,7 @@ class RepairTask:
             "key": self.key,
             "value": self.state.get("value"),
             "version": self.state["version"],
+            "timestamp": self.state["timestamp"],
             "event_id": self.state["event_id"],
             "is_deleted": self.state["state"] == "deleted",
         }

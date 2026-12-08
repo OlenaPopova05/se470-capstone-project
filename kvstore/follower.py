@@ -27,7 +27,7 @@ class FollowerConsumer:
         self.store.apply_event(topic=self.topic, partition=0, offset=entry.offset,
                                table_name=event.table_name, key=event.key,
                                operation=event.operation, value=event.value,
-                               version=event.version, event_id=event.event_id)
+                               version=event.version, timestamp=event.timestamp, event_id=event.event_id)
 
     def catch_up(self, stop_event: Event | None = None) -> None:
         """Reach the Kafka end offset captured at the start of this attempt."""

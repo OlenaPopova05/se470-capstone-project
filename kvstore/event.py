@@ -13,6 +13,13 @@ from kvstore.ring import encode_pair
 
 TABLE_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
 RECORD_KEY = re.compile(r"[A-Za-z0-9_-]+\Z")
+UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)\Z")
+
+
+def parse_utc_timestamp(timestamp: str) -> datetime:
+    if not isinstance(timestamp, str) or not UTC_TIMESTAMP.fullmatch(timestamp):
+        raise ValueError("Event timestamp must be an ISO 8601 UTC instant")
+    return datetime.fromisoformat(timestamp)
 
 
 def _valid_json(value: Any) -> bool:
@@ -80,12 +87,7 @@ class MutationEvent:
             raise ValueError("DELETE value must be null")
         if not _valid_json(self.value):
             raise ValueError("Invalid JSON value")
-        try:
-            instant = datetime.fromisoformat(self.timestamp)
-        except (TypeError, ValueError) as error:
-            raise ValueError("Invalid event timestamp") from error
-        if instant.tzinfo is None or instant.utcoffset() != timezone.utc.utcoffset(instant):
-            raise ValueError("Event timestamp must be UTC")
+        parse_utc_timestamp(self.timestamp)
 
     @property
     def topic(self) -> str:

@@ -15,7 +15,7 @@ from urllib.request import urlopen
 
 from kvstore.catalog import CatalogError, SQLiteTableCatalog, TableAlreadyRegistered
 from kvstore.ring import ConsistentHashRing, VIRTUAL_NODES_PER_SHARD
-from kvstore.quorum import VersionConflict as ReadVersionConflict, newest_state, parse_state, state_version
+from kvstore.quorum import RecordIntegrityError, newest_state, parse_state, state_order
 from kvstore.read_repair import RepairDispatcher, RepairTask
 from kvstore.shard_client import HTTPRecordStore, StoreUnavailable
 from kvstore.storage import InMemoryRecordStore, RecordAlreadyExists, RecordNotFound, RecordStore
@@ -250,14 +250,15 @@ class Coordinator:
                 raise APIError(503, "service_unavailable", "Required read quorum is unavailable") from error
         try:
             newest = newest_state(states)
-        except ReadVersionConflict as error:
+        except RecordIntegrityError as error:
             if self.repair is not None:
                 self.repair.record_read_conflict()
-            raise APIError(503, "service_unavailable", "Conflicting replica versions") from error
-        if self.read_quorum > 1 and self.repair is not None and state_version(newest) > 0:
+            raise APIError(503, "service_unavailable", "Conflicting replica event data") from error
+        if self.read_quorum > 1 and self.repair is not None and newest["state"] != "unknown":
+            winning_order = state_order(newest)
             for (replica_id, address), state in zip(selected, states):
                 if (self.topology.by_id[replica_id].role == "follower"
-                        and state_version(state) < state_version(newest)):
+                        and state_order(state) < winning_order):
                     self.repair.enqueue(RepairTask(address, table_name, key, newest))
         return table_name, key, newest
 
