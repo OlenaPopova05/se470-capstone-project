@@ -546,7 +546,7 @@ paths:
   /internal/replica-records/{table_name}/{key}:
     servers:
       - url: http://localhost:8081
-        description: Example Milestone 3 replica address
+        description: Example Milestone 4 replica address
     parameters:
       - name: table_name
         in: path
@@ -573,8 +573,11 @@ paths:
         unknown states; unknown is not an HTTP 404 because it must
         count as a valid quorum response. A JSON null active value
         is distinct from a tombstone. The Coordinator compares
-        versions across the selected replicas. In AWS only the
-        Coordinator security group may reach replica HTTP ports.
+        the (version, original UTC timestamp, event ID) tuple across the
+        selected replicas. An invalid or unavailable state cannot count
+        toward quorum. Conflicting states that reuse an event ID fail
+        quorum selection with the existing public 503 response. In AWS
+        only the Coordinator security group may reach replica record ports.
       responses:
         '200':
           description: Valid local state, including tombstone or no known state
@@ -587,12 +590,14 @@ paths:
                   value:
                     state: active
                     version: 3
+                    timestamp: '2026-12-05T07:00:00Z'
                     event_id: 550e8400-e29b-41d4-a716-446655440000
                     value: null
                 tombstone:
                   value:
                     state: deleted
                     version: 4
+                    timestamp: '2026-12-05T07:00:00Z'
                     event_id: 550e8400-e29b-41d4-a716-446655440001
                 unknown:
                   value:
@@ -607,7 +612,7 @@ paths:
   /internal/repair:
     servers:
       - url: http://localhost:8081
-        description: Example Milestone 3 follower address
+        description: Example Milestone 4 follower address
     post:
       tags:
         - Internal API
@@ -620,8 +625,10 @@ paths:
         to its application network. The follower compares and
         conditionally stores the supplied state in one SQLite
         transaction. Repair publishes no Kafka event and does not
-        advance the Kafka checkpoint. A 409 indicates a same-version
-        invariant conflict; an older repair is ignored. The Coordinator
+        advance the Kafka checkpoint. The original UTC timestamp participates
+        in LWW ordering. A lower-ranked or identical repair is ignored.
+        Reusing one event ID with inconsistent metadata or content returns
+        409 with error record_integrity_conflict. The Coordinator
         supplies the shared REPAIR_SHARED_TOKEN in X-Repair-Token.
       parameters:
         - in: header
@@ -650,7 +657,20 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationFailure'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: The target is not a follower or the repair violates record integrity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                wrongRole:
+                  value:
+                    error: conflict
+                    message: Only a follower accepts Read Repair
+                eventIntegrity:
+                  value:
+                    error: record_integrity_conflict
+                    message: Event identity has conflicting immutable fields
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
@@ -871,6 +891,7 @@ components:
         - state
         - version
         - event_id
+        - timestamp
         - value
       properties:
         state:
@@ -883,6 +904,8 @@ components:
         event_id:
           type: string
           format: uuid
+        timestamp:
+          $ref: '#/components/schemas/MutationTimestamp'
         value:
           description: Any valid JSON value, including null
 
@@ -893,6 +916,7 @@ components:
         - state
         - version
         - event_id
+        - timestamp
       properties:
         state:
           type: string
@@ -904,6 +928,8 @@ components:
         event_id:
           type: string
           format: uuid
+        timestamp:
+          $ref: '#/components/schemas/MutationTimestamp'
 
     UnknownReplicaState:
       type: object
@@ -925,6 +951,7 @@ components:
         - value
         - version
         - event_id
+        - timestamp
         - is_deleted
       properties:
         table_name:
@@ -941,8 +968,16 @@ components:
         event_id:
           type: string
           format: uuid
+        timestamp:
+          $ref: '#/components/schemas/MutationTimestamp'
         is_deleted:
           type: boolean
+
+    MutationTimestamp:
+      type: string
+      format: date-time
+      pattern: '(Z|[+]00:00)$'
+      description: Original UTC timestamp assigned by the leader and preserved during replay and repair.
 
     RepairResponse:
       type: object

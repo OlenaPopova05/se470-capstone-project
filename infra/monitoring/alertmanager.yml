@@ -1,0 +1,12 @@
+route:
+  receiver: operator
+  group_by: [alertname, shard_id, replica_id, operation, instance]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+receivers:
+  - name: operator
+    slack_configs:
+      - api_url_file: /run/secrets/receiver-url
+        channel: '#capstone-alerts'
+        send_resolved: true

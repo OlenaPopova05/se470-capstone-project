@@ -1,0 +1,49 @@
+services:
+  prometheus:
+    image: quay.io/prometheus/prometheus:v3.5.0
+    restart: unless-stopped
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:9090:9090"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=2d
+      - --storage.tsdb.retention.size=1GB
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules.yml:/etc/prometheus/rules.yml:ro
+      - ./targets:/etc/prometheus/targets:ro
+      - prometheus:/prometheus
+  alertmanager:
+    image: quay.io/prometheus/alertmanager:v0.28.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:9093:9093"]
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ${M4_RECEIVER_FILE:?Set M4_RECEIVER_FILE}:/run/secrets/receiver-url:ro
+      - alertmanager:/alertmanager
+  blackbox:
+    image: quay.io/prometheus/blackbox-exporter:v0.27.0
+    restart: unless-stopped
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    command: [--config.file=/etc/blackbox.yml]
+    volumes:
+      - ./blackbox.yml:/etc/blackbox.yml:ro
+  grafana:
+    image: docker.io/grafana/grafana:12.1.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/capstone-dashboards:ro
+      - grafana:/var/lib/grafana
+volumes:
+  prometheus:
+  alertmanager:
+  grafana:

@@ -1,0 +1,229 @@
+{
+  "uid": "capstone-store",
+  "title": "Capstone store",
+  "schemaVersion": 40,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Target health",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"kvstore\"}"
+        },
+        {
+          "refId": "B",
+          "expr": "probe_success{job=\"kafka\"}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Read quorum and leader readiness",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kvstore_ready_replicas"
+        },
+        {
+          "refId": "B",
+          "expr": "kvstore_expected_replicas"
+        },
+        {
+          "refId": "C",
+          "expr": "kvstore_read_quorum_available"
+        },
+        {
+          "refId": "D",
+          "expr": "kvstore_leader_ready"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Requests per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (component, shard_id, operation) (rate(kvstore_requests_total[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Error rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (component, shard_id, operation) (rate(kvstore_requests_total{outcome=\"error\"}[1m])) / sum by (component, shard_id, operation) (rate(kvstore_requests_total[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Request latency in seconds",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le, component, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le, component, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le, component, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Replication lag in seconds",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kvstore_replication_lag_seconds"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Replication backlog in events",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kvstore_replication_backlog_events"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Keys and tombstones by shard",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kvstore_active_keys"
+        },
+        {
+          "refId": "B",
+          "expr": "kvstore_tombstones"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Read repair outcomes and queue",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(kvstore_repair_total[1m])"
+        },
+        {
+          "refId": "B",
+          "expr": "kvstore_repair_queue_depth"
+        }
+      ]
+    }
+  ]
+}

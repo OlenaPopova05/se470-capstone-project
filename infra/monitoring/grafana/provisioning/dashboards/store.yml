@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: capstone
+    type: file
+    options:
+      path: /var/lib/capstone-dashboards

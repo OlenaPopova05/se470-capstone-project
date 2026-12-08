@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Milestone 3 Coordinator, six replicas on three private hosts, and one private Kafka broker
+Description: Milestone 3 Coordinator, six replicas on three private hosts, one private Kafka broker, and optional Milestone 4 monitoring
 
 Parameters:
   AmiId:
@@ -47,6 +47,34 @@ Parameters:
   RepairTokenKey:
     Type: String
     Description: S3 key of the private Coordinator/follower repair token
+
+  MonitoringEnabled:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  MonitoringKeyName:
+    Type: String
+    Default: ''
+    Description: Existing regional EC2 key pair for private monitoring UI tunnels
+  MonitoringArtifactKey:
+    Type: String
+    Default: ''
+  MonitoringReceiverKey:
+    Type: String
+    Default: ''
+
+Rules:
+  MonitoringInputs:
+    RuleCondition: !Equals [!Ref MonitoringEnabled, 'true']
+    Assertions:
+      - Assert: !And
+          - !Not [!Equals [!Ref MonitoringKeyName, '']]
+          - !Not [!Equals [!Ref MonitoringArtifactKey, '']]
+          - !Not [!Equals [!Ref MonitoringReceiverKey, '']]
+        AssertDescription: Monitoring requires an EC2 key pair, an archive and a receiver S3 object.
+
+Conditions:
+  UseMonitoring: !Equals [!Ref MonitoringEnabled, 'true']
 
 Resources:
   CoordinatorSecurityGroup:
@@ -408,6 +436,132 @@ Resources:
         - Key: Component
           Value: replica
 
+
+  MonitoringSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Condition: UseMonitoring
+    Properties:
+      GroupDescription: Operator SSH tunnel for the monitoring host
+      VpcId: !ImportValue CapstoneVpcId
+      SecurityGroupIngress:
+        - Description: SSH from the operator
+          IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref ClientCidr
+
+  MonitoringCoordinatorIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: UseMonitoring
+    Properties:
+      GroupId: !Ref CoordinatorSecurityGroup
+      IpProtocol: tcp
+      FromPort: 9180
+      ToPort: 9180
+      SourceSecurityGroupId: !Ref MonitoringSecurityGroup
+
+  MonitoringReplicaIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: UseMonitoring
+    Properties:
+      GroupId: !Ref ReplicaSecurityGroup
+      IpProtocol: tcp
+      FromPort: 9181
+      ToPort: 9182
+      SourceSecurityGroupId: !Ref MonitoringSecurityGroup
+
+  MonitoringKafkaIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: UseMonitoring
+    Properties:
+      Description: Private broker health endpoint for the monitoring probe
+      GroupId: !Ref BrokerSecurityGroup
+      IpProtocol: tcp
+      FromPort: 9183
+      ToPort: 9183
+      SourceSecurityGroupId: !Ref MonitoringSecurityGroup
+
+  MonitoringInstance:
+    Type: AWS::EC2::Instance
+    Condition: UseMonitoring
+    DependsOn: [MonitoringCoordinatorIngress, MonitoringReplicaIngress, MonitoringKafkaIngress]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: t3.small
+      IamInstanceProfile: !Ref InstanceProfileName
+      KeyName: !Ref MonitoringKeyName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePublicSubnetId
+          GroupSet: [!Ref MonitoringSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 12
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              if [[ $# -eq 0 ]]; then
+                cat > /usr/local/sbin/kvstore-monitoring-refresh <<'SCRIPT'
+              #!/bin/bash
+              set -euo pipefail
+              token=$(curl -fsS --max-time 5 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token)
+              curl -fsS --max-time 10 -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/user-data -o /run/kvstore-monitoring-bootstrap
+              exec bash /run/kvstore-monitoring-bootstrap refresh
+              SCRIPT
+                chmod 0755 /usr/local/sbin/kvstore-monitoring-refresh
+                cat > /etc/systemd/system/kvstore-monitoring-refresh.service <<'UNIT'
+              [Unit]
+              Description=Refresh Milestone 4 monitoring configuration
+              Wants=network-online.target
+              After=network-online.target
+
+              [Service]
+              Type=oneshot
+              ExecStart=/usr/local/sbin/kvstore-monitoring-refresh
+              RemainAfterExit=yes
+
+              [Install]
+              WantedBy=multi-user.target
+              UNIT
+                systemctl daemon-reload
+                systemctl enable --now kvstore-monitoring-refresh.service
+                exit
+              fi
+              dnf install -y docker
+              systemctl enable --now docker
+              install -d /opt/kvstore-monitoring /usr/local/lib/docker/cli-plugins
+              cd /opt/kvstore-monitoring
+              aws s3 cp "s3://${Bucket}/${MonitoringArtifactKey}" /tmp/m4-monitoring.tar.gz
+              tar -xzf /tmp/m4-monitoring.tar.gz
+              install -m 0755 docker-compose /usr/local/lib/docker/cli-plugins/docker-compose
+              docker load -i monitoring-images.tar
+              rm /tmp/m4-monitoring.tar.gz monitoring-images.tar
+              umask 077
+              aws s3 cp "s3://${Bucket}/${MonitoringReceiverKey}" receiver-url
+              chown 65534:65534 receiver-url
+              chmod 0400 receiver-url
+              umask 022
+              python3 write-targets.py targets --aws-hosts \
+                '${CoordinatorInstance.PrivateIp}' '${ReplicaHostA.PrivateIp}' \
+                '${ReplicaHostB.PrivateIp}' '${ReplicaHostC.PrivateIp}' '${BrokerInstance.PrivateIp}'
+              M4_RECEIVER_FILE=./receiver-url docker compose up -d --pull never --force-recreate
+            - Bucket: !ImportValue CapstoneArtifactBucketName
+      Tags:
+        - Key: Name
+          Value: capstone-m4-monitoring
+
 Outputs:
   CoordinatorUrl:
     Description: Client-facing Coordinator API
@@ -422,3 +576,8 @@ Outputs:
     Value: !GetAtt ReplicaHostB.PrivateIp
   ReplicaHostCPrivateIp:
     Value: !GetAtt ReplicaHostC.PrivateIp
+
+  MonitoringPublicIp:
+    Condition: UseMonitoring
+    Description: Public IP for the operator SSH tunnel
+    Value: !GetAtt MonitoringInstance.PublicIp

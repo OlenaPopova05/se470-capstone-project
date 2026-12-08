@@ -46,6 +46,15 @@ on:
         required: true
         default: /dev/xvda
         type: string
+      enable_m4_monitoring:
+        description: Add the Milestone 4 monitoring host
+        required: false
+        default: false
+        type: boolean
+      monitoring_key_name:
+        description: Existing us-east-1 EC2 key pair for SSH to the monitoring host
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -142,6 +151,40 @@ jobs:
           aws s3 cp "$RUNNER_TEMP/m3-repair-token" "s3://$bucket/releases/m3-repair-token" --sse AES256
           echo "M3 application, verified Kafka, and private repair token uploaded to S3"
 
+      - name: Package and upload M4 monitoring
+        if: inputs.enable_m4_monitoring
+        working-directory: infra/monitoring
+        env:
+          M4_RECEIVER_URL: ${{ secrets.M4_RECEIVER_URL }}
+          MONITORING_KEY_NAME: ${{ inputs.monitoring_key_name }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ "${M4_RECEIVER_URL:-}" != https://?* || -z "$MONITORING_KEY_NAME" ]]; then
+            echo 'Set M4_RECEIVER_URL to a Slack Incoming Webhook URL and select an existing EC2 key pair.'
+            exit 1
+          fi
+          aws ec2 describe-key-pairs --key-names "$MONITORING_KEY_NAME" >/dev/null
+          export M4_RECEIVER_FILE="$RUNNER_TEMP/m4-receiver-url"
+          printf '%s\n' "$M4_RECEIVER_URL" > "$M4_RECEIVER_FILE"
+          docker compose config --quiet
+          docker compose pull
+          docker compose run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker compose run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+          compose_binary=$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')
+          test -x "$compose_binary"
+          cp "$compose_binary" "$RUNNER_TEMP/docker-compose"
+          mapfile -t images < <(docker compose config --images)
+          docker save -o "$RUNNER_TEMP/monitoring-images.tar" "${images[@]}"
+          tar -czf "$RUNNER_TEMP/m4-monitoring.tar.gz" \
+            compose.yaml prometheus.yml alertmanager.yml blackbox.yml rules.yml targets grafana write-targets.py \
+            -C "$RUNNER_TEMP" monitoring-images.tar docker-compose
+          bucket=$(aws cloudformation list-exports \
+            --query "Exports[?Name=='CapstoneArtifactBucketName'].Value | [0]" --output text)
+          release="releases/m4/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          aws s3 cp "$RUNNER_TEMP/m4-monitoring.tar.gz" "s3://$bucket/$release/monitoring.tar.gz"
+          aws s3 cp "$M4_RECEIVER_FILE" "s3://$bucket/$release/receiver-url" --sse AES256
+
       - name: Deploy Coordinator, replica hosts, and Kafka broker
         env:
           AMI_ID: ${{ inputs.ami_id }}
@@ -152,6 +195,8 @@ jobs:
           BROKER_INSTANCE_TYPE: ${{ inputs.broker_instance_type }}
           ROOT_DEVICE_NAME: ${{ inputs.root_device_name }}
           READ_QUORUM: ${{ inputs.read_quorum }}
+          ENABLE_MONITORING: ${{ inputs.enable_m4_monitoring }}
+          MONITORING_KEY_NAME: ${{ inputs.monitoring_key_name }}
         run: |
           set -euo pipefail
           aws cloudformation deploy \
@@ -170,6 +215,10 @@ jobs:
               'KafkaArtifactKey=releases/kafka_2.13-4.3.2.tgz' \
               "ReadQuorum=$READ_QUORUM" \
               'RepairTokenKey=releases/m3-repair-token' \
+              "MonitoringEnabled=$ENABLE_MONITORING" \
+              "MonitoringKeyName=$MONITORING_KEY_NAME" \
+              "MonitoringArtifactKey=releases/m4/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/monitoring.tar.gz" \
+              "MonitoringReceiverKey=releases/m4/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/receiver-url" \
               "ArtifactRevision=${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --no-fail-on-empty-changeset
 

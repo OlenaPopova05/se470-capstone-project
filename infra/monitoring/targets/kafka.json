@@ -1,0 +1,11 @@
+[
+  {
+    "targets": [
+      "host.docker.internal:9092"
+    ],
+    "labels": {
+      "component": "broker",
+      "probe_module": "tcp"
+    }
+  }
+]

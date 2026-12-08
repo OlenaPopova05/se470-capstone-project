@@ -1,0 +1,7 @@
+modules:
+  tcp:
+    prober: tcp
+    timeout: 2s
+  broker_health:
+    prober: http
+    timeout: 2s

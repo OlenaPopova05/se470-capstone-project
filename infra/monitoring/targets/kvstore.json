@@ -1,0 +1,76 @@
+[
+  {
+    "targets": [
+      "host.docker.internal:9180"
+    ],
+    "labels": {
+      "component": "coordinator"
+    }
+  },
+  {
+    "targets": [
+      "host.docker.internal:9181"
+    ],
+    "labels": {
+      "component": "replica",
+      "shard_id": "shard-1",
+      "replica_id": "shard-1-leader",
+      "role": "leader"
+    }
+  },
+  {
+    "targets": [
+      "host.docker.internal:9182"
+    ],
+    "labels": {
+      "component": "replica",
+      "shard_id": "shard-1",
+      "replica_id": "shard-1-follower-1",
+      "role": "follower"
+    }
+  },
+  {
+    "targets": [
+      "host.docker.internal:9183"
+    ],
+    "labels": {
+      "component": "replica",
+      "shard_id": "shard-1",
+      "replica_id": "shard-1-follower-2",
+      "role": "follower"
+    }
+  },
+  {
+    "targets": [
+      "host.docker.internal:9184"
+    ],
+    "labels": {
+      "component": "replica",
+      "shard_id": "shard-2",
+      "replica_id": "shard-2-leader",
+      "role": "leader"
+    }
+  },
+  {
+    "targets": [
+      "host.docker.internal:9185"
+    ],
+    "labels": {
+      "component": "replica",
+      "shard_id": "shard-2",
+      "replica_id": "shard-2-follower-1",
+      "role": "follower"
+    }
+  },
+  {
+    "targets": [
+      "host.docker.internal:9186"
+    ],
+    "labels": {
+      "component": "replica",
+      "shard_id": "shard-2",
+      "replica_id": "shard-2-follower-2",
+      "role": "follower"
+    }
+  }
+]
