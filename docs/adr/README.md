@@ -37,3 +37,9 @@ ADRs are grouped by the milestone in which the decision was made. The status of 
 - [Service-level objectives and alert thresholds](milestone-4/service-level-objectives.md)
 - [MCP tools and table permissions](milestone-4/mcp-access.md)
 - [Last-write-wins conflict resolution](milestone-4/last-write-wins.md)
+
+## Milestone 5 — Autoscaling and rebalancing
+
+- [Shard scaling metric and thresholds](milestone-5/shard-scaling-policy.md)
+- [Online shard rebalancing](milestone-5/online-shard-rebalancing.md)
+- [Ops agent autonomy](milestone-5/ops-agent-autonomy.md)
