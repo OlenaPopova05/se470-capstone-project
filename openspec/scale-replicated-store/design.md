@@ -17,6 +17,14 @@ Use the [scaling ADR](../../docs/adr/milestone-5/shard-scaling-policy.md) for th
 
 Bind internal writes, imports, repairs and retirement to the applicable ownership generation. At cutover, fence old-generation writes to the moving keys at the source leader and drain accepted requests before fixing its final offset. Retain that fence across restarts until the Coordinator reconciles the handoff. A late request must not receive a successful acknowledgement from the former owner. When replaying for a handoff, select mutations of keys owned by that source in the active generation. Internal retirement discards only an old physical copy and never becomes a logical DELETE on the destination.
 
+### Local handoff verification
+
+Use the [three-shard local inventory](../../config/m5-topology.local.example.json) with the existing local replica process and Kafka setup. Give the Coordinator and all replicas the same `REPAIR_SHARED_TOKEN`. To create the three topics, pass `docker-compose.m3.yml shard-1 shard-2 shard-3` to [the local topic script](../../scripts/create_m3_topics.sh). The declared `active_shards` seeds an empty Coordinator catalog. Subsequent restarts load committed membership from SQLite.
+
+From a configured private peer, POST the desired list of shard IDs to `/internal/rebalance` with `X-Repair-Token`. Use GET on the same path to inspect the committed generation, active members, progress and any blocker. Keep all transition replicas running through cleanup. On removal, wait for `change` to become null before stopping the third set.
+
+Run `.venv/bin/python -m unittest discover -s tests -p test_rebalance.py` to exercise the HTTP and SQLite paths. The test client uses HTTPX, which is available through the existing MCP requirements. Set `M5_TEST_KAFKA=127.0.0.1:9092` to run the same scenarios against the local broker with test-specific topics. A moving write that waits more than five seconds at the barrier returns `503` before dispatch. The benchmark measures how often this occurs at representative load.
+
 ## Operations and measurement
 
 Reuse the M4 monitoring host, Alertmanager and dashboard. Expose active and target membership, migration phase, active EC2 and ready replica counts alongside existing per-shard key, tombstone and traffic series. During copying, two leaders can physically hold the same key. Compare settled leader counts before and after cleanup using a fixed known key set. Report the largest shard's share and the measured counts for every active shard. For scale-in, compare against the expected two-owner distribution. Annotate all counts taken while client writes are changing the population.

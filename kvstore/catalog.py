@@ -2,6 +2,7 @@
 
 import sqlite3
 import re
+import json
 from pathlib import Path
 from threading import RLock
 
@@ -39,6 +40,7 @@ class SQLiteTableCatalog:
                     "CREATE TABLE tables ("
                     "table_name TEXT PRIMARY KEY, partition_key TEXT NOT NULL CHECK (length(partition_key) > 0))"
                 )
+            self._db.execute("CREATE TABLE IF NOT EXISTS routing (id INTEGER PRIMARY KEY, state TEXT NOT NULL)")
             self.load()
         except (sqlite3.DatabaseError, OSError) as error:
             if hasattr(self, "_db"):
@@ -52,6 +54,15 @@ class SQLiteTableCatalog:
     def close(self) -> None:
         with self._lock:
             self._db.close()
+
+    def routing(self) -> dict | None:
+        with self._lock:
+            row = self._db.execute("SELECT state FROM routing WHERE id=1").fetchone()
+            return json.loads(row[0]) if row else None
+
+    def save_routing(self, state: dict) -> None:
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO routing VALUES (1, ?)", (json.dumps(state),))
 
     def load(self) -> dict[str, dict[str, str]]:
         with self._lock:

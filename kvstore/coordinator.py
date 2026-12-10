@@ -22,6 +22,7 @@ from kvstore.read_repair import RepairDispatcher, RepairTask
 from kvstore.shard_client import HTTPRecordStore, StoreUnavailable
 from kvstore.storage import InMemoryRecordStore, RecordAlreadyExists, RecordNotFound, RecordStore
 from kvstore.topology import ReplicaTopology
+from kvstore.rebalance import RebalanceError, Rebalancer
 
 
 TABLE_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*\Z")
@@ -100,8 +101,13 @@ class Coordinator:
         self._read_rotation_lock = RLock()
         self.repair = (RepairDispatcher(repair_queue_capacity, repair_token)
                        if mode == "replicated" and repair_token else None)
+        self.repair_token = repair_token
+        self.rebalancer = (Rebalancer(self.catalog, self.topology, self.ready_replicas, repair_token)
+                           if self.catalog and self.topology else None)
 
     def close(self) -> None:
+        if self.rebalancer is not None:
+            self.rebalancer.close()
         if self.repair is not None:
             self.repair.close()
         if self.catalog is not None:
@@ -211,7 +217,7 @@ class Coordinator:
     def logical_owner(self, table_name: str, key: str) -> str:
         if self.mode != "replicated" or self.topology is None:
             raise ValueError("Logical owner is available in replicated mode")
-        return self.topology.owner(self._check_table_name(table_name), self._check_key(key))
+        return self.rebalancer.owner(self._check_table_name(table_name), self._check_key(key))
 
     def ready_replicas(self, shard_id: str) -> list[tuple[str, str]]:
         if self.topology is None:
@@ -232,11 +238,14 @@ class Coordinator:
     def _read_state(self, table_name: Any, key: Any) -> tuple[str, str, dict[str, Any]]:
         table_name = self._check_table_name(table_name)
         key = self._check_key(key)
+        with self.rebalancer.route(table_name, key, write=False) as (shard_id, generation):
+            return self._read_owned_state(table_name, key, shard_id, generation)
+
+    def _read_owned_state(self, table_name, key, shard_id, generation):
         with self._table_lock:
             if table_name not in self.tables:
                 raise APIError(404, "table_not_found", "Table does not exist")
         assert self.topology is not None
-        shard_id = self.topology.owner(table_name, key)
         route_to_shard(shard_id)
         eligible = self.ready_replicas(shard_id)
         if len(eligible) < self.read_quorum:
@@ -265,7 +274,7 @@ class Coordinator:
                 if (self.topology.by_id[replica_id].role == "follower"
                         and state_order(state) < winning_order):
                     self.repair.enqueue(RepairTask(address, table_name, key, newest, trace_headers().get(TRACE_HEADER),
-                                                   shard_id, replica_id))
+                                                   shard_id, replica_id, generation))
         return table_name, key, newest
 
     def register_shard(self, definition: Any) -> dict[str, str | int]:
@@ -301,7 +310,8 @@ class Coordinator:
             self._ring = ConsistentHashRing(self.shards)
             return {"shard_id": shard_id, "status": "registered", "virtual_nodes": VIRTUAL_NODES_PER_SHARD}
 
-    def _record_store(self, table_name: Any, key: Any, *, write: bool = False) -> tuple[str, str, RecordStore]:
+    def _record_store(self, table_name: Any, key: Any, *,
+                      route: tuple[str, int] | None = None) -> tuple[str, str, RecordStore]:
         table_name = self._check_table_name(table_name)
         key = self._check_key(key)
         with self._table_lock:
@@ -310,15 +320,16 @@ class Coordinator:
         if self.store is not None:
             return table_name, key, self.store
         if self.mode == "replicated":
-            if not write or self.topology is None:
+            if route is None or self.topology is None:
                 raise APIError(503, "service_unavailable", "Quorum read path is not active yet")
-            shard_id = self.topology.owner(table_name, key)
+            shard_id, generation = route
             route_to_shard(shard_id)
             leader = self.topology.leader(shard_id)
             addresses = dict(self.ready_replicas(shard_id))
             if leader.replica_id not in addresses:
                 raise APIError(503, "service_unavailable", "Shard leader is not ready")
-            return table_name, key, HTTPRecordStore(addresses[leader.replica_id], timeout=8)
+            return table_name, key, HTTPRecordStore(addresses[leader.replica_id], timeout=8,
+                                                    generation=generation, token=self.repair_token)
         with self._ring_lock:
             if len(self.shards) < 2:
                 raise APIError(503, "service_unavailable", "At least two shards are required")
@@ -327,6 +338,13 @@ class Coordinator:
             return table_name, key, HTTPRecordStore(self.shards[shard_id])
 
     def create_record(self, table_name: Any, key: Any, body: Any) -> dict[str, Any]:
+        if self.rebalancer is not None:
+            try:
+                with self.rebalancer.route(self._check_table_name(table_name), self._check_key(key),
+                                           write=True) as route:
+                    return self._create_record(table_name, key, body, route)
+            except RebalanceError as error:
+                raise APIError(503, "service_unavailable", str(error)) from error
         if self.mode == "sharded":
             with self._ring_lock:
                 if not self._membership_locked:
@@ -334,8 +352,8 @@ class Coordinator:
                     return self._create_record(table_name, key, body)
         return self._create_record(table_name, key, body)
 
-    def _create_record(self, table_name: Any, key: Any, body: Any) -> dict[str, Any]:
-        table_name, key, store = self._record_store(table_name, key, write=True)
+    def _create_record(self, table_name: Any, key: Any, body: Any, route=None) -> dict[str, Any]:
+        table_name, key, store = self._record_store(table_name, key, route=route)
         if not isinstance(body, dict) or "value" not in body:
             raise APIError(400, "bad_request", "Expected a JSON object containing value")
         if not is_json_value(body["value"]):
@@ -380,7 +398,18 @@ class Coordinator:
             raise APIError(503, "service_unavailable", str(error)) from error
 
     def delete_record(self, table_name: Any, key: Any) -> None:
-        table_name, key, store = self._record_store(table_name, key, write=True)
+        if self.rebalancer is not None:
+            try:
+                with self.rebalancer.route(self._check_table_name(table_name), self._check_key(key),
+                                           write=True) as route:
+                    self._delete_record(table_name, key, route)
+            except RebalanceError as error:
+                raise APIError(503, "service_unavailable", str(error)) from error
+            return
+        self._delete_record(table_name, key)
+
+    def _delete_record(self, table_name, key, route=None):
+        table_name, key, store = self._record_store(table_name, key, route=route)
         try:
             store.delete(table_name, key)
         except StoreUnavailable as error:

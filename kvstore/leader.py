@@ -7,6 +7,7 @@ from kvstore.coordinator import APIError, is_json_value
 from kvstore.event import MutationEvent
 from kvstore.kafka_log import KafkaLog, LogUnavailable
 from kvstore.observability import log_event
+from kvstore.quorum import check_event_integrity, state_order
 from kvstore.sqlite_store import SQLiteReplicaStore
 
 
@@ -91,3 +92,22 @@ class LeaderWriter:
             state = self.store.get_state(table_name, key)
             self._write(MutationEvent.new(self.shard_id, "DELETE", table_name, key, None,
                                           state.get("version", 0) + 1))
+
+    def transfer(self, table_name: str, key: str, state: dict, *, retire: bool) -> None:
+        with self._lock:
+            self._require_ready()
+            current = self.store.get_state(table_name, key)
+            if current.get("event_id") == state["event_id"]:
+                check_event_integrity(current, state)
+                if not retire:
+                    return
+            elif retire:
+                if current["state"] == "unknown":
+                    return
+                raise ValueError("Source state changed after cutover")
+            elif state_order(current) > state_order(state):
+                return
+            operation = "RETIRE" if retire else ("DELETE" if state["state"] == "deleted" else "PUT")
+            self._write(MutationEvent(1, state["event_id"], self.shard_id, operation, table_name, key,
+                                      None if retire else state.get("value"), state["version"],
+                                      state["timestamp"]))

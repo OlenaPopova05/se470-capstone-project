@@ -25,6 +25,7 @@ from kvstore.models import CreateRecordRequest, Record, RepairRequest, RepairRes
 from kvstore.quorum import RecordIntegrityError
 from kvstore.observability import ObserveHTTP, RequestMetrics, configure_logging, log_event
 from kvstore.replica_metrics import ReplicaMetrics
+from kvstore.replica_transfer import ReplicaTransfer
 from kvstore.sqlite_store import SQLiteReplicaStore
 
 
@@ -109,6 +110,7 @@ def create_replica_app(
                                  pause_file=Path(pause_file) if pause_file else None)
                 if role == "follower" and event_log else None)
     service = ReplicaService(store, writer, follower)
+    transfer = ReplicaTransfer(shard_id, service, writer, event_log, repair_token)
     configure_logging()
     metrics = RequestMetrics()
     samples = ReplicaMetrics(service, role, event_log) if event_log is not None else None
@@ -173,6 +175,7 @@ def create_replica_app(
             service.store.close()
 
     app = FastAPI(title="Replicated Shard API", version="1.1.0", lifespan=lifespan)
+    app.include_router(transfer.router())
     app.state.replica_service = service
     app.state.metrics = metrics
     app.add_middleware(ObserveHTTP, metrics=metrics, component="replica",
@@ -191,7 +194,8 @@ def create_replica_app(
         return service.store.get_state(table_name, key)
 
     @app.post("/internal/repair", response_model=RepairResponse)
-    def repair_record(body: RepairRequest, x_repair_token: str | None = Header(default=None)) -> dict[str, str]:
+    def repair_record(body: RepairRequest, x_repair_token: str | None = Header(default=None),
+                      x_ownership_generation: int | None = Header(default=None)) -> dict[str, str]:
         if role != "follower":
             raise APIError(409, "conflict", "Only a follower accepts Read Repair")
         if not repair_token or not x_repair_token or not hmac.compare_digest(x_repair_token, repair_token):
@@ -199,7 +203,9 @@ def create_replica_app(
         if not service.ready:
             raise APIError(503, "service_unavailable", "Replica is recovering")
         try:
-            status = service.store.apply_repair(**body.model_dump())
+            with transfer.lock:
+                transfer.check_write(body.table_name, body.key, x_ownership_generation, x_repair_token)
+                status = service.store.apply_repair(**body.model_dump())
         except RecordIntegrityError as error:
             raise APIError(409, "record_integrity_conflict", str(error)) from error
         except ValueError as error:
@@ -209,20 +215,27 @@ def create_replica_app(
         return {"status": status}
 
     @app.put("/internal/records/{table_name}/{key}", status_code=201, response_model=Record)
-    def create_record(table_name: str, key: str, body: CreateRecordRequest) -> dict[str, Any]:
+    def create_record(table_name: str, key: str, body: CreateRecordRequest,
+                      x_repair_token: str | None = Header(default=None),
+                      x_ownership_generation: int | None = Header(default=None)) -> dict[str, Any]:
         Coordinator._check_table_name(table_name)
         Coordinator._check_key(key)
         if writer is None:
             raise APIError(409, "conflict", "Only a configured shard leader accepts writes")
-        return writer.create(table_name, key, body.value)
+        with transfer.lock:
+            transfer.check_write(table_name, key, x_ownership_generation, x_repair_token)
+            return writer.create(table_name, key, body.value)
 
     @app.delete("/internal/records/{table_name}/{key}", status_code=204)
-    def delete_record(table_name: str, key: str) -> Response:
+    def delete_record(table_name: str, key: str, x_repair_token: str | None = Header(default=None),
+                      x_ownership_generation: int | None = Header(default=None)) -> Response:
         Coordinator._check_table_name(table_name)
         Coordinator._check_key(key)
         if writer is None:
             raise APIError(409, "conflict", "Only a configured shard leader accepts writes")
-        writer.delete(table_name, key)
+        with transfer.lock:
+            transfer.check_write(table_name, key, x_ownership_generation, x_repair_token)
+            writer.delete(table_name, key)
         return Response(status_code=204)
 
     @app.get("/health")

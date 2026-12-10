@@ -22,6 +22,7 @@ class RepairTask:
     trace_id: str | None = None
     shard_id: str = ""
     replica_id: str = ""
+    generation: int = 0
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -36,7 +37,8 @@ class RepairTask:
 
 
 def send_repair(task: RepairTask, token: str) -> str:
-    headers = {"Content-Type": "application/json", "X-Repair-Token": token}
+    headers = {"Content-Type": "application/json", "X-Repair-Token": token,
+               "X-Ownership-Generation": str(task.generation)}
     if task.trace_id:
         headers[TRACE_HEADER] = task.trace_id
     request = Request(

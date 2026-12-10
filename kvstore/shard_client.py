@@ -15,14 +15,19 @@ class StoreUnavailable(Exception):
 
 
 class HTTPRecordStore:
-    def __init__(self, address: str, timeout: float = 3) -> None:
+    def __init__(self, address: str, timeout: float = 3, *, generation: int | None = None,
+                 token: str | None = None) -> None:
         self.address = address.rstrip("/")
         self.timeout = timeout
+        self.generation = generation
+        self.token = token
 
     def _request(self, method: str, table_name: str, key: str, value: Any = None) -> tuple[int, bytes]:
         url = f"{self.address}/internal/records/{table_name}/{key}"
         body = json.dumps({"value": value}, allow_nan=False).encode("utf-8") if method == "PUT" else None
         headers = trace_headers()
+        if self.token is not None and self.generation is not None:
+            headers.update({"X-Ownership-Generation": str(self.generation), "X-Repair-Token": self.token})
         if body is not None:
             headers["Content-Type"] = "application/json"
         request = Request(url, data=body, headers=headers, method=method)

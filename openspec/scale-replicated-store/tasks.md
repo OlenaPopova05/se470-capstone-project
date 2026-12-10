@@ -6,10 +6,10 @@
 
 ## 2. Implement and verify rebalancing locally
 
-- [ ] Persist active and target membership and transition progress in the Coordinator catalog. Separate registration, readiness and serving ownership.
-- [ ] Implement batched, owner-filtered snapshot transfer, journaled import and replay from the matching source checkpoint. Preserve LWW metadata and tombstones.
-- [ ] Serialize final write admission, reconcile uncertain writes, verify destination checkpoints and quorum, commit the new generation and retire source copies safely.
-- [ ] Exercise addition and removal under concurrent READ, EXISTS, CREATE and DELETE. Check active JSON null, recreation after delete, unchanged keys and restart before and after cutover. Rebuild a follower from history and repeat a scale cycle to verify cleanup.
+- [x] Persist active and target membership and transition progress in the Coordinator catalog. Separate registration, readiness and serving ownership.
+- [x] Implement batched, owner-filtered snapshot transfer, journaled import and replay from the matching source checkpoint. Preserve LWW metadata and tombstones.
+- [x] Serialize final write admission, reconcile uncertain writes, verify destination checkpoints and quorum, commit the new generation and retire source copies safely.
+- [x] Exercise addition and removal under concurrent READ, EXISTS, CREATE and DELETE. Check active JSON null, recreation after delete, unchanged keys and restart before and after cutover. Rebuild a follower from history and repeat a scale cycle to verify cleanup. The [local integration test](../../tests/test_rebalance.py) passed with both the test log and Kafka 4.3.2.
 
 ## 3. Verify scaling, monitoring and the ops agent locally
 

@@ -84,6 +84,11 @@ class SQLiteReplicaStore:
                 "id INTEGER PRIMARY KEY CHECK (id = 1), event_id TEXT NOT NULL, payload BLOB NOT NULL)"
             )
             self._db.execute("SELECT event_id, payload FROM pending_publication LIMIT 0")
+            self._db.execute("CREATE TABLE IF NOT EXISTS ownership_fence (id INTEGER PRIMARY KEY, state TEXT NOT NULL)")
+            self._db.execute(
+                "CREATE TABLE IF NOT EXISTS retired_keys (table_name TEXT, record_key TEXT, "
+                "PRIMARY KEY (table_name, record_key))"
+            )
         except (sqlite3.DatabaseError, OSError) as error:
             if hasattr(self, "_db"):
                 self._db.close()
@@ -104,6 +109,34 @@ class SQLiteReplicaStore:
                 "SELECT COUNT(*), COALESCE(SUM(is_deleted), 0) FROM records"
             ).fetchone()
         return total - deleted, deleted
+
+    def snapshot(self, topic: str):
+        """Yield a checkpoint followed by rows from the same read transaction."""
+        with closing(sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True,
+                                    check_same_thread=False)) as db:
+            db.execute("BEGIN")
+            checkpoint = db.execute(
+                "SELECT next_offset FROM checkpoints WHERE topic=? AND partition_id=0", (topic,)
+            ).fetchone()
+            yield {"next_offset": checkpoint[0] if checkpoint else 0}
+            rows = db.execute(
+                "SELECT table_name, record_key, value_json, version, timestamp, event_id, is_deleted "
+                "FROM records ORDER BY table_name, record_key"
+            )
+            while batch := rows.fetchmany(128):
+                for table, key, value, version, stamp, event_id, deleted in batch:
+                    yield {"table_name": table, "key": key,
+                           "state": _record_state(None if deleted else json.loads(value),
+                                                  version, stamp, event_id, bool(deleted))}
+
+    def load_fence(self) -> dict | None:
+        with self._lock:
+            row = self._db.execute("SELECT state FROM ownership_fence WHERE id=1").fetchone()
+            return json.loads(row[0]) if row else None
+
+    def save_fence(self, state: dict) -> None:
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO ownership_fence VALUES (1, ?)", (json.dumps(state),))
 
     def get_state(self, table_name: str, key: str) -> dict[str, Any]:
         with self._lock:
@@ -155,7 +188,10 @@ class SQLiteReplicaStore:
         with self._lock:
             self._db.execute("BEGIN IMMEDIATE")
             try:
-                result = self._apply_state(table_name, key, incoming)
+                retired = self._db.execute(
+                    "SELECT 1 FROM retired_keys WHERE table_name=? AND record_key=?", (table_name, key)
+                ).fetchone()
+                result = "outdated" if retired else self._apply_state(table_name, key, incoming)
                 self._db.execute("COMMIT")
                 return "applied" if result == "applied" else "ignored"
             except Exception:
@@ -204,7 +240,7 @@ class SQLiteReplicaStore:
         offset: int,
         table_name: str,
         key: str,
-        operation: Literal["PUT", "DELETE"],
+        operation: Literal["PUT", "DELETE", "RETIRE"],
         value: Any,
         version: int,
         timestamp: str,
@@ -213,7 +249,7 @@ class SQLiteReplicaStore:
         """Apply one log entry and its next offset in the same transaction."""
         if not topic or partition < 0 or offset < 0 or not table_name or not key:
             raise ValueError("Invalid log position or record identity")
-        if operation not in ("PUT", "DELETE") or operation == "DELETE" and value is not None:
+        if operation not in ("PUT", "DELETE", "RETIRE") or operation != "PUT" and value is not None:
             raise ValueError("Invalid mutation operation or DELETE value")
         incoming = parse_state(_record_state(value, version, timestamp, event_id, operation == "DELETE"))
 
@@ -234,12 +270,27 @@ class SQLiteReplicaStore:
                     staged = MutationEvent.from_bytes(pending[0])
                     if (staged.topic, staged.table_name, staged.key) != (topic, table_name, key):
                         raise RecordIntegrityError("Event identity has conflicting immutable fields")
+                    if staged.operation != operation:
+                        raise RecordIntegrityError("Publication has a different operation")
                     check_event_integrity(
                         _record_state(staged.value, staged.version, staged.timestamp, staged.event_id,
                                       staged.operation == "DELETE"),
                         incoming,
                     )
-                result = self._apply_state(table_name, key, incoming)
+                if operation == "RETIRE":
+                    removed = self._db.execute(
+                        "DELETE FROM records WHERE table_name=? AND record_key=? AND event_id=? "
+                        "AND version=? AND timestamp=?",
+                        (table_name, key, event_id, version, timestamp),
+                    )
+                    if removed.rowcount or self.get_state(table_name, key)["state"] == "unknown":
+                        self._db.execute("INSERT OR IGNORE INTO retired_keys VALUES (?, ?)", (table_name, key))
+                    result = "applied" if removed.rowcount else "duplicate"
+                else:
+                    result = self._apply_state(table_name, key, incoming)
+                    if result == "applied":
+                        self._db.execute("DELETE FROM retired_keys WHERE table_name=? AND record_key=?",
+                                         (table_name, key))
 
                 self._db.execute(
                     "INSERT INTO checkpoints (topic, partition_id, next_offset) VALUES (?, ?, ?) "

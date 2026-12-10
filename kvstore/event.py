@@ -39,7 +39,7 @@ class MutationEvent:
     schema_version: int
     event_id: str
     shard_id: str
-    operation: Literal["PUT", "DELETE"]
+    operation: Literal["PUT", "DELETE", "RETIRE"]
     table_name: str
     key: str
     value: Any
@@ -76,15 +76,15 @@ class MutationEvent:
             raise ValueError("Event ID must be a UUID") from error
         if not isinstance(self.shard_id, str) or not self.shard_id:
             raise ValueError("Invalid shard ID")
-        if self.operation not in ("PUT", "DELETE"):
+        if self.operation not in ("PUT", "DELETE", "RETIRE"):
             raise ValueError("Invalid mutation operation")
         if (not isinstance(self.table_name, str) or TABLE_NAME.fullmatch(self.table_name) is None
                 or not isinstance(self.key, str) or RECORD_KEY.fullmatch(self.key) is None):
             raise ValueError("Invalid record identity")
         if type(self.version) is not int or self.version < 1:
             raise ValueError("Invalid record version")
-        if self.operation == "DELETE" and self.value is not None:
-            raise ValueError("DELETE value must be null")
+        if self.operation in ("DELETE", "RETIRE") and self.value is not None:
+            raise ValueError("Deletion and retirement values must be null")
         if not _valid_json(self.value):
             raise ValueError("Invalid JSON value")
         parse_utc_timestamp(self.timestamp)

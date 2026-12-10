@@ -18,7 +18,8 @@ class ReplicaSpec:
 
 
 class ReplicaTopology:
-    def __init__(self, shards: dict[str, tuple[ReplicaSpec, ...]], registration_networks: tuple[str, ...]) -> None:
+    def __init__(self, shards: dict[str, tuple[ReplicaSpec, ...]], registration_networks: tuple[str, ...],
+                 active_shards: tuple[str, ...] | None = None) -> None:
         if len(shards) < 2:
             raise ValueError("M3 needs at least two logical shards")
         identities: set[str] = set()
@@ -44,12 +45,18 @@ class ReplicaTopology:
                for network in self.registration_networks):
             raise ValueError("Replica registration networks must be private or loopback")
         self.shards = shards
+        self.active_shards = tuple(sorted(shards if active_shards is None else active_shards))
+        if (len(self.active_shards) < 2 or len(set(self.active_shards)) != len(self.active_shards)
+                or not set(self.active_shards) <= shards.keys()):
+            raise ValueError("Invalid initial shard membership")
         self.by_id = {replica.replica_id: replica for replicas in shards.values() for replica in replicas}
-        self.ring = ConsistentHashRing(shards)
+        self.ring = ConsistentHashRing(self.active_shards)
 
     @classmethod
     def from_mapping(cls, value: dict[str, Any]) -> "ReplicaTopology":
-        if set(value) != {"shards", "registration_networks"} or not isinstance(value["shards"], dict):
+        if (not {"shards", "registration_networks"} <= value.keys()
+                or value.keys() - {"shards", "registration_networks", "active_shards"}
+                or not isinstance(value["shards"], dict)):
             raise ValueError("Topology needs shards and registration_networks")
         shards: dict[str, tuple[ReplicaSpec, ...]] = {}
         for shard_id, entries in value["shards"].items():
@@ -64,7 +71,10 @@ class ReplicaTopology:
         networks = value["registration_networks"]
         if not isinstance(networks, list) or not all(isinstance(item, str) for item in networks):
             raise ValueError("registration_networks must be a list of CIDRs")
-        return cls(shards, tuple(networks))
+        active = value.get("active_shards")
+        if active is not None and (not isinstance(active, list) or not all(isinstance(s, str) for s in active)):
+            raise ValueError("active_shards must be a list of shard IDs")
+        return cls(shards, tuple(networks), tuple(active) if active is not None else None)
 
     @classmethod
     def from_file(cls, path: str | Path) -> "ReplicaTopology":

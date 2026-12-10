@@ -1,11 +1,12 @@
 """FastAPI transport for the Coordinator's external REST API."""
 
 import asyncio
+import hmac
 import os
 from contextlib import asynccontextmanager, suppress
 from typing import Any
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
 from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
 
@@ -13,6 +14,7 @@ from kvstore.coordinator import APIError, Coordinator
 from kvstore.models import (CreateRecordRequest, Record, ReplicaRegistration, ReplicaRegistrationResponse,
                             ShardRegistration, ShardRegistrationResponse, TableDefinition)
 from kvstore.topology import ReplicaTopology
+from kvstore.rebalance import RebalanceError
 from kvstore.observability import ObserveHTTP, RequestMetrics, configure_logging
 
 
@@ -83,6 +85,7 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     async def coordinator_lifecycle():
         task: asyncio.Task[None] | None = None
         if service.mode == "replicated":
+            service.rebalancer.start()
             if service.repair is not None:
                 service.repair.start()
             async def monitor() -> None:
@@ -127,6 +130,29 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
         if result["status"] == "refreshed":
             response.status_code = 200
         return result
+
+    def require_rebalancer(request: Request, token: str | None):
+        peer = request.client.host if request.client else ""
+        if (service.rebalancer is None or not service.topology.allows_registration(peer)
+                or not service.repair_token or not token
+                or not hmac.compare_digest(service.repair_token, token)):
+            raise APIError(403, "forbidden", "Private Coordinator control access required")
+        return service.rebalancer
+
+    @app.get("/internal/rebalance")
+    def rebalance_status(request: Request, x_repair_token: str | None = Header(default=None)) -> dict:
+        return require_rebalancer(request, x_repair_token).status()
+
+    @app.post("/internal/rebalance", status_code=202)
+    def request_rebalance(shards: list[str], request: Request,
+                          x_repair_token: str | None = Header(default=None)) -> dict:
+        rebalancer = require_rebalancer(request, x_repair_token)
+        if service.read_quorum != 3:
+            raise APIError(409, "conflict", "Rebalancing requires strict reads")
+        try:
+            return rebalancer.request(sorted(set(shards)))
+        except RebalanceError as error:
+            raise APIError(409, "conflict", str(error)) from error
 
     @app.put("/tables/{table_name}/records/{key}", status_code=201, response_model=Record)
     def create_record(table_name: str, key: str, body: CreateRecordRequest) -> dict[str, Any]:
