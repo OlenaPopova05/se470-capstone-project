@@ -1,0 +1,49 @@
+{
+  "counting_scope": "Measured YCSB phases and the Host C fault availability probe. Warm-ups and preload are excluded.",
+  "measured_phase_start_utc": "2026-12-10T14:08:48.628832+00:00",
+  "measured_phase_end_utc": "2026-12-10T14:56:18.419537+00:00",
+  "host_c_probe_first_request_utc": "2026-12-10T15:00:41.246972+00:00",
+  "host_c_probe_last_request_utc": "2026-12-10T15:09:49.764317+00:00",
+  "operations": {
+    "READ": {
+      "measured_ycsb": {
+        "attempts": 24470,
+        "correct": 24470,
+        "availability_pct": 100.0,
+        "passed_99_percent": true
+      },
+      "host_c_probe": {
+        "attempts": 526,
+        "correct": 252,
+        "availability_pct": 47.90874524714829,
+        "passed_99_percent": false
+      },
+      "combined": {
+        "attempts": 24996,
+        "correct": 24722,
+        "availability_pct": 98.9038246119379,
+        "passed_99_percent": false
+      }
+    },
+    "CREATE": {
+      "measured_ycsb": {
+        "attempts": 15530,
+        "correct": 15530,
+        "availability_pct": 100.0,
+        "passed_99_percent": true
+      },
+      "host_c_probe": {
+        "attempts": 526,
+        "correct": 526,
+        "availability_pct": 100.0,
+        "passed_99_percent": true
+      },
+      "combined": {
+        "attempts": 16056,
+        "correct": 16056,
+        "availability_pct": 100.0,
+        "passed_99_percent": true
+      }
+    }
+  }
+}

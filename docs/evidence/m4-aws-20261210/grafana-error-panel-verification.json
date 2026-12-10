@@ -1,0 +1,187 @@
+{
+  "promtool_passed": true,
+  "promtool_output": "SUCCESS",
+  "test_cases": [
+    "active healthy: 0",
+    "mixed: 0.25",
+    "all errors: 1",
+    "idle: absent",
+    "no rate samples: absent"
+  ],
+  "provisioned_panel": {
+    "defaults": {
+      "custom": {
+        "spanNulls": false
+      },
+      "max": 1,
+      "min": 0,
+      "unit": "percentunit"
+    },
+    "expr": "(\n  sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total{outcome=\"error\"}[1m]))\n  or 0 * sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m]))\n) / (\n  sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m])) > 0\n)"
+  },
+  "config_sha256": "10695bc0958bc644c89bb958e251932995bbad3adf9e5b6b90ff09315ab8739b",
+  "historical_sample_utc": "2026-12-10T14:12:00Z",
+  "historical_counter_before": [
+    {
+      "metric": {},
+      "value": [
+        1796911920,
+        "5664"
+      ]
+    }
+  ],
+  "historical_counter_after": [
+    {
+      "metric": {},
+      "value": [
+        1796911920,
+        "5664"
+      ]
+    }
+  ],
+  "historic_error_ratio": [
+    {
+      "metric": {
+        "component": "coordinator",
+        "operation": "CREATE",
+        "shard_id": "shard-1"
+      },
+      "value": [
+        1796911920,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "coordinator",
+        "operation": "CREATE",
+        "shard_id": "shard-2"
+      },
+      "value": [
+        1796911920,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "CREATE",
+        "replica_id": "shard-1-leader",
+        "shard_id": "shard-1"
+      },
+      "value": [
+        1796911920,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "CREATE",
+        "replica_id": "shard-2-leader",
+        "shard_id": "shard-2"
+      },
+      "value": [
+        1796911920,
+        "0"
+      ]
+    }
+  ],
+  "live_error_ratio_before_update": [
+    {
+      "metric": {
+        "component": "coordinator",
+        "operation": "READ",
+        "shard_id": "shard-1"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "READ",
+        "replica_id": "shard-2-follower-1",
+        "shard_id": "shard-2"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "coordinator",
+        "operation": "READ",
+        "shard_id": "shard-2"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "READ",
+        "replica_id": "shard-1-leader",
+        "shard_id": "shard-1"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "READ",
+        "replica_id": "shard-2-follower-2",
+        "shard_id": "shard-2"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "READ",
+        "replica_id": "shard-1-follower-2",
+        "shard_id": "shard-1"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "READ",
+        "replica_id": "shard-2-leader",
+        "shard_id": "shard-2"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    },
+    {
+      "metric": {
+        "component": "replica",
+        "operation": "READ",
+        "replica_id": "shard-1-follower-1",
+        "shard_id": "shard-1"
+      },
+      "value": [
+        1796912913.393,
+        "0"
+      ]
+    }
+  ],
+  "prometheus_container_unchanged": true
+}

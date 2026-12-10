@@ -1,0 +1,13 @@
+Bundled MCP client • AWS Academy
+PTY verification on a disposable record
+
+Delete table BundledDemo5af6077a, key delete-evidence-93f4f5bf? Type 'delete BundledDemo5af6077a delete-evidence-93f4f5bf' to confirm.
+> no
+{"error": "delete_cancelled"}
+REST HEAD returned 200
+
+Delete table BundledDemo5af6077a, key delete-evidence-93f4f5bf? Type 'delete BundledDemo5af6077a delete-evidence-93f4f5bf' to confirm.
+> delete BundledDemo5af6077a delete-evidence-93f4f5bf
+{"deleted": true, "trace_id": "d29f14243bcf40a487f81fe25bd6405b"}
+REST HEAD returned 404
+

@@ -1,0 +1,20 @@
+{
+  "healthy_measurement_files": [
+    "benchmark/ycsb/results-comparison/m4-aws-20261210/m4/insert-only/run-1/server-measurements.json",
+    "benchmark/ycsb/results-comparison/m4-aws-20261210/m4/read-only/run-1/server-measurements.json",
+    "benchmark/ycsb/results-comparison/m4-aws-20261210/m4/read-heavy/run-1/server-measurements.json",
+    "benchmark/ycsb/results-comparison/m4-aws-20261210/m4/balanced/run-1/server-measurements.json"
+  ],
+  "details": [
+    "READ: healthy peak p99 0.1257s, threshold 0.158s",
+    "CREATE: healthy peak p99 0.0870s, threshold 0.109s"
+  ],
+  "headroom_factor": 1.25,
+  "window_seconds": 60,
+  "minimum_successful_requests": 100,
+  "firing_duration_seconds": 15,
+  "verified_threshold_seconds": {
+    "READ": 0.158,
+    "CREATE": 0.109
+  }
+}

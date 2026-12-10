@@ -1,0 +1,21 @@
+[
+  {
+    "timestamp_utc": "2026-12-10T15:25:21.485764+00:00",
+    "prompt": "Delete table BundledDemo5af6077a, key delete-evidence-93f4f5bf? Type 'delete BundledDemo5af6077a delete-evidence-93f4f5bf' to confirm.",
+    "confirmation": "no",
+    "mcp_result": {
+      "error": "delete_cancelled"
+    },
+    "verification_head_status": 200
+  },
+  {
+    "timestamp_utc": "2026-12-10T15:25:23.516217+00:00",
+    "prompt": "Delete table BundledDemo5af6077a, key delete-evidence-93f4f5bf? Type 'delete BundledDemo5af6077a delete-evidence-93f4f5bf' to confirm.",
+    "confirmation": "delete BundledDemo5af6077a delete-evidence-93f4f5bf",
+    "mcp_result": {
+      "deleted": true,
+      "trace_id": "d29f14243bcf40a487f81fe25bd6405b"
+    },
+    "verification_head_status": 404
+  }
+]

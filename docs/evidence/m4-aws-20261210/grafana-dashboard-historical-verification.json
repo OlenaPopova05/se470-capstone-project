@@ -1,0 +1,343 @@
+{
+  "historical_range": {
+    "start": "2026-12-10T14:08:50Z",
+    "end": "2026-12-10T14:56:18Z",
+    "step": "15"
+  },
+  "queries": {
+    "Target health": {
+      "A": {
+        "query": "up{job=\"kvstore\",component=\"coordinator\"}",
+        "labels": [
+          "Coordinator"
+        ],
+        "samples": 190
+      },
+      "B": {
+        "query": "label_replace(label_replace(up{job=\"kvstore\",component=\"replica\"}, \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Follower 2",
+          "Shard 2 — Follower 2",
+          "Shard 1 — Leader",
+          "Shard 2 — Follower 1",
+          "Shard 1 — Follower 1",
+          "Shard 2 — Leader"
+        ],
+        "samples": 1140
+      },
+      "C": {
+        "query": "probe_success{job=\"kafka\"}",
+        "labels": [
+          "Kafka"
+        ],
+        "samples": 190
+      }
+    },
+    "Read quorum and leader readiness": {
+      "A": {
+        "query": "label_replace(label_replace(kvstore_read_quorum_available, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Read quorum",
+          "Shard 2 — Read quorum"
+        ],
+        "samples": 380
+      },
+      "B": {
+        "query": "label_replace(label_replace(kvstore_leader_ready, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Leader ready",
+          "Shard 2 — Leader ready"
+        ],
+        "samples": 380
+      }
+    },
+    "Ready and expected replicas": {
+      "A": {
+        "query": "label_replace(label_replace(kvstore_ready_replicas, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Ready",
+          "Shard 2 — Ready"
+        ],
+        "samples": 380
+      },
+      "B": {
+        "query": "label_replace(label_replace(kvstore_expected_replicas, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Expected",
+          "Shard 2 — Expected"
+        ],
+        "samples": 380
+      }
+    },
+    "Coordinator throughput": {
+      "A": {
+        "query": "label_replace(label_replace(sum by (shard_id, operation) (rate(kvstore_requests_total{component=\"coordinator\"}[1m])), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — CREATE",
+          "Shard 2 — CREATE",
+          "Shard 2 — DELETE",
+          "Shard 2 — EXISTS",
+          "Shard 1 — READ",
+          "Shard 2 — READ"
+        ],
+        "samples": 1140
+      }
+    },
+    "Replica throughput": {
+      "A": {
+        "query": "label_replace(label_replace(sum by (replica_id, operation) (rate(kvstore_requests_total{component=\"replica\"}[1m])), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Leader — CREATE",
+          "Shard 2 — Leader — CREATE",
+          "Shard 2 — Leader — DELETE",
+          "Shard 1 — Follower 1 — READ",
+          "Shard 1 — Follower 2 — READ",
+          "Shard 1 — Leader — READ",
+          "Shard 2 — Follower 1 — READ",
+          "Shard 2 — Follower 2 — READ",
+          "Shard 2 — Leader — READ"
+        ],
+        "samples": 1710
+      }
+    },
+    "Server error rate (5xx)": {
+      "A": {
+        "query": "label_replace(label_replace(label_replace(label_replace((\n  sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total{outcome=\"error\"}[1m]))\n  or 0 * sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m]))\n) / (\n  sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m])) > 0\n), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — CREATE",
+          "Shard 2 — CREATE",
+          "Shard 1 — READ",
+          "Shard 2 — READ",
+          "Shard 1 — Leader — CREATE",
+          "Shard 2 — Leader — CREATE",
+          "Shard 1 — Follower 1 — READ",
+          "Shard 1 — Follower 2 — READ",
+          "Shard 1 — Leader — READ",
+          "Shard 2 — Follower 1 — READ",
+          "Shard 2 — Follower 2 — READ",
+          "Shard 2 — Leader — READ"
+        ],
+        "samples": 1457
+      }
+    },
+    "READ p50": {
+      "A": {
+        "query": "label_replace(label_replace(1000 * (histogram_quantile(0.5, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"READ\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1",
+          "Shard 2"
+        ],
+        "samples": 196
+      }
+    },
+    "CREATE p50": {
+      "A": {
+        "query": "label_replace(label_replace(1000 * (histogram_quantile(0.5, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"CREATE\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1",
+          "Shard 2"
+        ],
+        "samples": 338
+      }
+    },
+    "READ p95": {
+      "A": {
+        "query": "label_replace(label_replace(1000 * (histogram_quantile(0.95, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"READ\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1",
+          "Shard 2"
+        ],
+        "samples": 196
+      }
+    },
+    "CREATE p95": {
+      "A": {
+        "query": "label_replace(label_replace(1000 * (histogram_quantile(0.95, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"CREATE\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1",
+          "Shard 2"
+        ],
+        "samples": 338
+      }
+    },
+    "READ p99": {
+      "A": {
+        "query": "label_replace(label_replace(1000 * (kvstore:coordinator_p99_seconds{operation=\"READ\"} >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1",
+          "Shard 2"
+        ],
+        "samples": 196
+      },
+      "B": {
+        "query": "1000 * kvstore_latency_alert_threshold_seconds{operation=\"READ\"}",
+        "labels": [],
+        "samples": 0
+      }
+    },
+    "CREATE p99": {
+      "A": {
+        "query": "label_replace(label_replace(1000 * (kvstore:coordinator_p99_seconds{operation=\"CREATE\"} >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1",
+          "Shard 2"
+        ],
+        "samples": 338
+      },
+      "B": {
+        "query": "1000 * kvstore_latency_alert_threshold_seconds{operation=\"CREATE\"}",
+        "labels": [],
+        "samples": 0
+      }
+    },
+    "Request latency by component and operation": {
+      "A": {
+        "query": "label_replace(label_replace(label_replace(label_replace(1000 * (histogram_quantile(0.5, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — CREATE — p50",
+          "Shard 2 — CREATE — p50",
+          "Shard 1 — READ — p50",
+          "Shard 2 — READ — p50",
+          "Shard 1 — Leader — CREATE — p50",
+          "Shard 2 — Leader — CREATE — p50",
+          "Shard 1 — Follower 1 — READ — p50",
+          "Shard 1 — Follower 2 — READ — p50",
+          "Shard 1 — Leader — READ — p50",
+          "Shard 2 — Follower 1 — READ — p50",
+          "Shard 2 — Follower 2 — READ — p50",
+          "Shard 2 — Leader — READ — p50"
+        ],
+        "samples": 1457
+      },
+      "B": {
+        "query": "label_replace(label_replace(label_replace(label_replace(1000 * (histogram_quantile(0.95, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — CREATE — p95",
+          "Shard 2 — CREATE — p95",
+          "Shard 1 — READ — p95",
+          "Shard 2 — READ — p95",
+          "Shard 1 — Leader — CREATE — p95",
+          "Shard 2 — Leader — CREATE — p95",
+          "Shard 1 — Follower 1 — READ — p95",
+          "Shard 1 — Follower 2 — READ — p95",
+          "Shard 1 — Leader — READ — p95",
+          "Shard 2 — Follower 1 — READ — p95",
+          "Shard 2 — Follower 2 — READ — p95",
+          "Shard 2 — Leader — READ — p95"
+        ],
+        "samples": 1457
+      },
+      "C": {
+        "query": "label_replace(label_replace(label_replace(label_replace(1000 * (histogram_quantile(0.99, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — CREATE — p99",
+          "Shard 2 — CREATE — p99",
+          "Shard 1 — READ — p99",
+          "Shard 2 — READ — p99",
+          "Shard 1 — Leader — CREATE — p99",
+          "Shard 2 — Leader — CREATE — p99",
+          "Shard 1 — Follower 1 — READ — p99",
+          "Shard 1 — Follower 2 — READ — p99",
+          "Shard 1 — Leader — READ — p99",
+          "Shard 2 — Follower 1 — READ — p99",
+          "Shard 2 — Follower 2 — READ — p99",
+          "Shard 2 — Leader — READ — p99"
+        ],
+        "samples": 1457
+      }
+    },
+    "Replication lag": {
+      "A": {
+        "query": "label_replace(label_replace(kvstore_replication_lag_seconds, \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Follower 2",
+          "Shard 2 — Follower 2",
+          "Shard 2 — Follower 1",
+          "Shard 1 — Follower 1"
+        ],
+        "samples": 760
+      }
+    },
+    "Replication backlog": {
+      "A": {
+        "query": "label_replace(label_replace(kvstore_replication_backlog_events, \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Follower 2",
+          "Shard 2 — Follower 2",
+          "Shard 2 — Follower 1",
+          "Shard 1 — Follower 1"
+        ],
+        "samples": 760
+      }
+    },
+    "Keys and tombstones by shard": {
+      "A": {
+        "query": "label_replace(label_replace(kvstore_active_keys, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Active keys",
+          "Shard 2 — Active keys"
+        ],
+        "samples": 380
+      },
+      "B": {
+        "query": "label_replace(label_replace(kvstore_tombstones, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Tombstones",
+          "Shard 2 — Tombstones"
+        ],
+        "samples": 380
+      }
+    },
+    "Coordinator traffic by shard": {
+      "A": {
+        "query": "label_replace(label_replace(sum by (shard_id) (rate(kvstore_requests_total{component=\"coordinator\",shard_id!=\"\"}[1m])), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+        "labels": [
+          "Shard 1 — Requests",
+          "Shard 2 — Requests"
+        ],
+        "samples": 380
+      }
+    },
+    "Read repair outcomes": {
+      "A": {
+        "query": "rate(kvstore_repair_total[1m])",
+        "labels": [
+          "applied",
+          "dropped",
+          "failed",
+          "ignored",
+          "read_conflicts",
+          "repair_conflicts",
+          "scheduled",
+          "stale"
+        ],
+        "samples": 1520
+      }
+    },
+    "Read repair queue": {
+      "A": {
+        "query": "kvstore_repair_queue_depth",
+        "labels": [
+          "Coordinator — Queued repairs"
+        ],
+        "samples": 190
+      }
+    }
+  },
+  "live_panel_thresholds_ms": {
+    "READ p99": 158.0,
+    "CREATE p99": 109.0
+  },
+  "config_sha256": "aca47f91ad450e8bc63eb4681d0126e643bab4c35647f852d7627c205e0262ed",
+  "loaded_panels": 25,
+  "prometheus_container_unchanged": true,
+  "preserved_historical_counter": [
+    {
+      "metric": {},
+      "value": [
+        1796911920,
+        "5664"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+Command line: -load -db edu.capstone.ycsb.KvstoreDB -P /Users/olenapopova/Documents/GitHub/se470-capstone-project/benchmark/ycsb/results-comparison/m4-aws-20261210/m4/read-heavy/run-1/workload.properties -p kvstore.url=http://54.174.51.138:8080 -p table=ycsb_m4_20261210T143012Z_22243 -threads 4
+YCSB Client 0.17.0
+
+Loading workload...
+Starting test.
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+DBWrapper: report latency for each error is false and specific error codes to track for latency are: []
+[OVERALL], RunTime(ms), 352694
+[OVERALL], Throughput(ops/sec), 28.35319001740886
+[TOTAL_GCS_G1_Young_Generation], Count, 4
+[TOTAL_GC_TIME_G1_Young_Generation], Time(ms), 22
+[TOTAL_GC_TIME_%_G1_Young_Generation], Time(%), 0.00623770180382995
+[TOTAL_GCS_G1_Concurrent_GC], Count, 0
+[TOTAL_GC_TIME_G1_Concurrent_GC], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Concurrent_GC], Time(%), 0.0
+[TOTAL_GCS_G1_Old_Generation], Count, 0
+[TOTAL_GC_TIME_G1_Old_Generation], Time(ms), 0
+[TOTAL_GC_TIME_%_G1_Old_Generation], Time(%), 0.0
+[TOTAL_GCs], Count, 4
+[TOTAL_GC_TIME], Time(ms), 22
+[TOTAL_GC_TIME_%], Time(%), 0.00623770180382995
+[CLEANUP], Operations, 4
+[CLEANUP], AverageLatency(us), 6.25
+[CLEANUP], MinLatency(us), 1
+[CLEANUP], MaxLatency(us), 20
+[CLEANUP], 50thPercentileLatency(us), 2
+[CLEANUP], 95thPercentileLatency(us), 20
+[CLEANUP], 99thPercentileLatency(us), 20
+[INSERT], Operations, 10000
+[INSERT], AverageLatency(us), 140108.2176
+[INSERT], MinLatency(us), 128512
+[INSERT], MaxLatency(us), 475391
+[INSERT], 50thPercentileLatency(us), 137343
+[INSERT], 95thPercentileLatency(us), 155263
+[INSERT], 99thPercentileLatency(us), 185727
+[INSERT], Return=OK, 10000

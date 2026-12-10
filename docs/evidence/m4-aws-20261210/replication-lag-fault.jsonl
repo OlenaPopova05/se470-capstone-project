@@ -1,0 +1,21 @@
+{"utc": "2026-12-10T15:11:30.958990+00:00", "event": "baseline", "backlog": 0.0, "lag_seconds": 0.0}
+{"utc": "2026-12-10T15:11:31.326632+00:00", "event": "follower_paused", "replica": "shard-1-follower-2"}
+{"utc": "2026-12-10T15:11:31.576580+00:00", "event": "write", "trace_id": "bbdd699b02a340a39eb4da91e91eccbc"}
+{"utc": "2026-12-10T15:11:31.829985+00:00", "event": "write", "trace_id": "bd7de2f5f577415a8d545384ae2cb7e9"}
+{"utc": "2026-12-10T15:11:32.085387+00:00", "event": "write", "trace_id": "4b0755ee8fb142c8ac64bb8b1ce9f706"}
+{"utc": "2026-12-10T15:11:32.360438+00:00", "event": "write", "trace_id": "6219556c0040475686d94d47fb96af01"}
+{"utc": "2026-12-10T15:11:32.614648+00:00", "event": "write", "trace_id": "98d643b2d08a4cd28aa837d069a68c98"}
+{"utc": "2026-12-10T15:11:32.868968+00:00", "event": "write", "trace_id": "162a31f12ea34371a0e5bcf6f70988b9"}
+{"utc": "2026-12-10T15:11:33.124639+00:00", "event": "write", "trace_id": "b290deed019c40a899b9bf43789f9473"}
+{"utc": "2026-12-10T15:11:33.385150+00:00", "event": "write", "trace_id": "e0136178e817435aa2f0581e3b79e59b"}
+{"utc": "2026-12-10T15:11:34.115139+00:00", "event": "lag_sample", "backlog": 0.0, "lag_seconds": 0.0, "firing": false}
+{"utc": "2026-12-10T15:11:38.961434+00:00", "event": "lag_sample", "backlog": 1.0, "lag_seconds": 0.167344, "firing": false}
+{"utc": "2026-12-10T15:11:43.681387+00:00", "event": "lag_sample", "backlog": 8.0, "lag_seconds": 5.176779, "firing": false}
+{"utc": "2026-12-10T15:11:48.401151+00:00", "event": "lag_sample", "backlog": 8.0, "lag_seconds": 10.185821, "firing": false}
+{"utc": "2026-12-10T15:11:53.231501+00:00", "event": "lag_sample", "backlog": 8.0, "lag_seconds": 15.195393, "firing": false}
+{"utc": "2026-12-10T15:11:57.957300+00:00", "event": "lag_sample", "backlog": 8.0, "lag_seconds": 20.204793, "firing": false}
+{"utc": "2026-12-10T15:12:02.996666+00:00", "event": "lag_sample", "backlog": 8.0, "lag_seconds": 25.213792, "firing": true}
+{"utc": "2026-12-10T15:12:02.996780+00:00", "event": "capture_firing", "gate": "/tmp/capstone-m4-lag-resume"}
+{"utc": "2026-12-10T15:13:23.462676+00:00", "event": "follower_resumed", "replica": "shard-1-follower-2"}
+{"utc": "2026-12-10T15:13:34.981921+00:00", "event": "lag_resolved", "backlog": 0.0, "lag_seconds": 0.0}
+{"utc": "2026-12-10T15:13:36.781427+00:00", "event": "temporary_ssh_rule_removed"}

@@ -1,0 +1,130 @@
+[
+  {
+    "experiment": "Host C",
+    "event": "stop_requested",
+    "title": "Host C stop requested",
+    "timestamp_utc": "2026-12-10T15:02:48.452767+00:00",
+    "time_ms": 1796914968452,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "node_down_and_quorum_firing",
+    "title": "Node-down and quorum alerts firing",
+    "timestamp_utc": "2026-12-10T15:03:10.408130+00:00",
+    "time_ms": 1796914990408,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "ec2_stopped",
+    "title": "Host C stopped",
+    "timestamp_utc": "2026-12-10T15:03:19.256755+00:00",
+    "time_ms": 1796914999256,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "start_requested",
+    "title": "Host C restart requested",
+    "timestamp_utc": "2026-12-10T15:07:08.816610+00:00",
+    "time_ms": 1796915228816,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "ec2_running",
+    "title": "Host C restarted",
+    "timestamp_utc": "2026-12-10T15:07:19.109421+00:00",
+    "time_ms": 1796915239109,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "both_shards_strict_reads_recovered",
+    "title": "Strict reads and read quorum restored",
+    "timestamp_utc": "2026-12-10T15:07:41.027306+00:00",
+    "time_ms": 1796915261027,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "host_c_followers_caught_up",
+    "title": "Host C followers caught up",
+    "timestamp_utc": "2026-12-10T15:07:45.107405+00:00",
+    "time_ms": 1796915265107,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Host C",
+    "event": "node_down_and_quorum_resolved",
+    "title": "Node-down and quorum alerts resolved",
+    "timestamp_utc": "2026-12-10T15:07:45.347108+00:00",
+    "time_ms": 1796915265347,
+    "source": "host-c-fault.jsonl"
+  },
+  {
+    "experiment": "Follower lag",
+    "event": "follower_paused",
+    "title": "Follower paused",
+    "timestamp_utc": "2026-12-10T15:11:31.326632+00:00",
+    "time_ms": 1796915491326,
+    "source": "replication-lag-fault.jsonl"
+  },
+  {
+    "experiment": "Follower lag",
+    "event": "capture_firing",
+    "title": "Replication lag alert firing",
+    "timestamp_utc": "2026-12-10T15:12:02.996780+00:00",
+    "time_ms": 1796915522996,
+    "source": "replication-lag-fault.jsonl"
+  },
+  {
+    "experiment": "Follower lag",
+    "event": "follower_resumed",
+    "title": "Follower resumed",
+    "timestamp_utc": "2026-12-10T15:13:23.462676+00:00",
+    "time_ms": 1796915603462,
+    "source": "replication-lag-fault.jsonl"
+  },
+  {
+    "experiment": "Follower lag",
+    "event": "lag_resolved",
+    "title": "Follower caught up and lag alert resolved",
+    "timestamp_utc": "2026-12-10T15:13:34.981921+00:00",
+    "time_ms": 1796915614981,
+    "source": "replication-lag-fault.jsonl"
+  },
+  {
+    "experiment": "High p99",
+    "event": "load_injection",
+    "title": "High-load experiment started",
+    "timestamp_utc": "2026-12-10T15:18:25.371506+00:00",
+    "time_ms": 1796915905371,
+    "source": "high-p99-load.jsonl"
+  },
+  {
+    "experiment": "High p99",
+    "event": "capture_firing",
+    "title": "High p99 alert firing",
+    "timestamp_utc": "2026-12-10T15:20:26.837725+00:00",
+    "time_ms": 1796916026837,
+    "source": "high-p99-load.jsonl"
+  },
+  {
+    "experiment": "High p99",
+    "event": "load_stop_requested",
+    "title": "High-load experiment finished",
+    "timestamp_utc": "2026-12-10T15:22:59.110846+00:00",
+    "time_ms": 1796916179110,
+    "source": "high-p99-load.jsonl"
+  },
+  {
+    "experiment": "High p99",
+    "event": "healthy_latency_recovered",
+    "title": "Healthy read latency restored and alert resolved",
+    "timestamp_utc": "2026-12-10T15:23:00.102869+00:00",
+    "time_ms": 1796916180102,
+    "source": "high-p99-load.jsonl"
+  }
+]

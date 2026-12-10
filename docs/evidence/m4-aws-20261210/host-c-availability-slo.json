@@ -1,0 +1,14 @@
+{
+  "READ": {
+    "correct": 252,
+    "attempts": 526,
+    "availability_pct": 47.90874524714829,
+    "passed_99_percent": false
+  },
+  "CREATE": {
+    "correct": 526,
+    "attempts": 526,
+    "availability_pct": 100.0,
+    "passed_99_percent": true
+  }
+}

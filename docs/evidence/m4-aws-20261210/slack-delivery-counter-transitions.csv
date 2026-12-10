@@ -1,0 +1,9 @@
+utc,counter,total,previous,delta
+2026-12-10T15:03:09.701358+00:00,"alertmanager_notifications_total{integration=""slack""}",4.0,0.0,4.0
+2026-12-10T15:07:42.310010+00:00,"alertmanager_notifications_total{integration=""slack""}",8.0,4.0,4.0
+2026-12-10T15:12:07.354276+00:00,"alertmanager_notifications_total{integration=""slack""}",9.0,8.0,1.0
+2026-12-10T15:13:34.735806+00:00,"alertmanager_notifications_total{integration=""slack""}",10.0,9.0,1.0
+2026-12-10T15:20:25.862449+00:00,"alertmanager_notifications_total{integration=""slack""}",11.0,10.0,1.0
+2026-12-10T15:22:00.322778+00:00,"alertmanager_notifications_total{integration=""slack""}",12.0,11.0,1.0
+2026-12-10T15:22:31.913276+00:00,"alertmanager_notifications_total{integration=""slack""}",13.0,12.0,1.0
+2026-12-10T15:22:56.189074+00:00,"alertmanager_notifications_total{integration=""slack""}",14.0,13.0,1.0

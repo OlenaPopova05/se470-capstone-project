@@ -1,0 +1,45 @@
+{
+  "operations": 10000,
+  "successful": 10000,
+  "error_rate": 0.0,
+  "throughput_ops_s": 28.458651003025153,
+  "latency_ms": {
+    "READ": {
+      "count": 4970,
+      "average": 132.08610382293762,
+      "p50": 124.479,
+      "p95": 170.495,
+      "p99": 260.991
+    },
+    "INSERT": {
+      "count": 5030,
+      "average": 145.5323546719682,
+      "p50": 138.239,
+      "p95": 180.095,
+      "p99": 252.927
+    }
+  },
+  "client_availability": {
+    "reads": {
+      "correct": 4970,
+      "attempts": 4970,
+      "passed": true
+    },
+    "writes": {
+      "correct": 5030,
+      "attempts": 5030,
+      "passed": true
+    }
+  },
+  "client_latency_slo": {
+    "READ": {
+      "target_ms": 200,
+      "passed": false
+    },
+    "INSERT": {
+      "target_ms": 250,
+      "passed": false
+    }
+  },
+  "completed_utc": "2026-12-10T14:56:25+00:00"
+}

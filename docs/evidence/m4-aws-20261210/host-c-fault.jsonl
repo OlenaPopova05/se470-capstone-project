@@ -1,0 +1,32 @@
+{"utc": "2026-12-10T15:02:48.451858+00:00", "event": "baseline", "table": "M4Faulte2f607c1", "keys": {"shard-1": "read0", "shard-2": "read2"}}
+{"utc": "2026-12-10T15:02:48.452767+00:00", "event": "stop_requested", "host": "i-0bf646958ef138c72"}
+{"utc": "2026-12-10T15:02:49.719135+00:00", "event": "stop_accepted", "host": "i-0bf646958ef138c72"}
+{"utc": "2026-12-10T15:02:49.971855+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 200, "trace_id": "d8ed17bb514f439e8f81ddd8460cc539"}
+{"utc": "2026-12-10T15:02:50.204554+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 200, "trace_id": "72b2697b5d334af2ac40d002d1d8def0"}
+{"utc": "2026-12-10T15:02:53.453313+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "8fde438196b34a66b5430320941d9f1e"}
+{"utc": "2026-12-10T15:02:53.681140+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "0038887f9a104fae92ac3f538026da27"}
+{"utc": "2026-12-10T15:02:53.681503+00:00", "event": "both_shards_reads_503", "data": true}
+{"utc": "2026-12-10T15:02:53.952846+00:00", "event": "write_during_outage", "status": 201, "trace_id": "feecce3281204b7fbe5b38245f03e3bf"}
+{"utc": "2026-12-10T15:03:10.408130+00:00", "event": "node_down_and_quorum_firing", "data": [{"alertname": "StoreNodeDown", "component": "replica", "instance": "10.0.2.110:9182", "job": "kvstore", "replica_id": "shard-2-follower-2", "role": "follower", "shard_id": "shard-2"}, {"alertname": "StoreNodeDown", "component": "replica", "instance": "10.0.2.110:9181", "job": "kvstore", "replica_id": "shard-1-follower-2", "role": "follower", "shard_id": "shard-1"}, {"alertname": "StoreReadQuorumUnavailable", "component": "coordinator", "instance": "10.0.1.166:9180", "job": "kvstore", "shard_id": "shard-1"}, {"alertname": "StoreReadQuorumUnavailable", "component": "coordinator", "instance": "10.0.1.166:9180", "job": "kvstore", "shard_id": "shard-2"}]}
+{"utc": "2026-12-10T15:03:19.256755+00:00", "event": "ec2_stopped", "data": true}
+{"utc": "2026-12-10T15:03:19.256862+00:00", "event": "capture_firing", "gate": "/tmp/capstone-m4-host-c-resume"}
+{"utc": "2026-12-10T15:07:08.816610+00:00", "event": "start_requested", "host": "i-0bf646958ef138c72"}
+{"utc": "2026-12-10T15:07:19.109421+00:00", "event": "ec2_running", "data": true}
+{"utc": "2026-12-10T15:07:19.344493+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "7058ec28a01842da9f84c1dd4fe27b33"}
+{"utc": "2026-12-10T15:07:19.582947+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "23d74766210c4fd48ba2264615cdc944"}
+{"utc": "2026-12-10T15:07:22.862606+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "b834e2dd3afa425cafc084a433bc5e42"}
+{"utc": "2026-12-10T15:07:23.091198+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "78df13c2c7ed447e83978c636704826f"}
+{"utc": "2026-12-10T15:07:26.338239+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "9f8a153567fd4acc8e1de3344e7e6fa2"}
+{"utc": "2026-12-10T15:07:26.584740+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "3d5b393790714863bc382d32a6e970cf"}
+{"utc": "2026-12-10T15:07:29.822353+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "065a9f6925d24a18a6bdde199508ca1f"}
+{"utc": "2026-12-10T15:07:30.060782+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "c8d34a02a5d7449a9d69a0a5561e707c"}
+{"utc": "2026-12-10T15:07:33.699637+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "67d2799b25f94b9d9d0683684d93b9c4"}
+{"utc": "2026-12-10T15:07:34.073699+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "ff88e44b9c2f435a97d76cb3efc17b7c"}
+{"utc": "2026-12-10T15:07:37.315453+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 503, "trace_id": "12bf89288eb749bab05bce001583893d"}
+{"utc": "2026-12-10T15:07:37.546480+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 503, "trace_id": "2a632612cbf44439bbb32f3a3f41c26c"}
+{"utc": "2026-12-10T15:07:40.793463+00:00", "event": "read_probe", "shard_id": "shard-1", "status": 200, "trace_id": "a118ac7c51174c7ca90959aaac4afc2f"}
+{"utc": "2026-12-10T15:07:41.027168+00:00", "event": "read_probe", "shard_id": "shard-2", "status": 200, "trace_id": "066fbe6cf8ff4e7a8ff93f1be7e339d9"}
+{"utc": "2026-12-10T15:07:41.027306+00:00", "event": "both_shards_strict_reads_recovered", "data": true}
+{"utc": "2026-12-10T15:07:41.272188+00:00", "event": "read_write_from_outage", "status": 200, "trace_id": "bc0a0a1f46284ce49250bbdbb14c81cf", "value_matches": true}
+{"utc": "2026-12-10T15:07:45.107405+00:00", "event": "host_c_followers_caught_up", "data": {"kvstore_replication_backlog_events": {"shard-2-follower-2": 0.0, "shard-1-follower-2": 0.0}, "kvstore_replication_lag_seconds": {"shard-2-follower-2": 0.0, "shard-1-follower-2": 0.0}}}
+{"utc": "2026-12-10T15:07:45.347108+00:00", "event": "node_down_and_quorum_resolved", "data": true}

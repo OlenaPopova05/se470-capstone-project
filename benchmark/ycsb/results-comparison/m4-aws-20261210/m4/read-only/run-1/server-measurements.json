@@ -1,0 +1,7338 @@
+{
+  "started_unix": 1796912640.761813,
+  "finished_unix": 1796913004.0565739,
+  "before": {
+    "requests": [
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "READ",
+          "outcome": "error",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.049,
+          "12"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.049,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.049,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.049,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.049,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.049,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "CREATE",
+          "outcome": "rejected",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.049,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.049,
+          "1"
+        ]
+      }
+    ],
+    "buckets": [
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "14"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "780"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1068"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1085"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1088"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1092"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1093"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1098"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1100"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1103"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1104"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "1106"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "7831"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "9950"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11155"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11495"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11645"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11667"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11677"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11681"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11684"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11684"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11691"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796912640.31,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "16"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "652"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "878"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "890"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "891"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "893"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "897"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "900"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "900"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "901"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "903"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "6038"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "8763"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "9847"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10100"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10257"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10286"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10298"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10304"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10308"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10308"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10311"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10312"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "2"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796912640.31,
+          "1"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "requests": [
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "READ",
+          "outcome": "error",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.26,
+          "12"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.26,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.26,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.26,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.26,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.26,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "CREATE",
+          "outcome": "rejected",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.26,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_requests_total",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.26,
+          "1"
+        ]
+      }
+    ],
+    "buckets": [
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "71"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "4771"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6695"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6819"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6867"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6909"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6931"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6963"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "6985"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7003"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7011"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7020"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7025"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7028"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "7831"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "9950"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11155"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11495"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11645"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11667"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11677"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11681"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11684"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11684"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11691"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-1"
+        },
+        "value": [
+          1796913010.501,
+          "11693"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "72"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3461"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4759"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4854"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4884"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4910"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4922"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4951"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4965"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4973"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4979"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4979"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "READ",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "4981"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "6038"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "8763"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "9847"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10100"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10257"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10286"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10298"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10304"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10308"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10308"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10311"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10312"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "CREATE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "10313"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "2"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "EXISTS",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "3"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.001",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.0025",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.005",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.01",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.015",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.02",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.03",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.04",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.05",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.075",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.1",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.125",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.15",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.2",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.25",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "0.5",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "1.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "2.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "5.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "10.0",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "kvstore_request_duration_seconds_bucket",
+          "component": "coordinator",
+          "instance": "10.0.1.166:9180",
+          "job": "kvstore",
+          "le": "+Inf",
+          "operation": "DELETE",
+          "outcome": "success",
+          "shard_id": "shard-2"
+        },
+        "value": [
+          1796913010.501,
+          "1"
+        ]
+      }
+    ]
+  },
+  "per_shard": {
+    "shard-1": {
+      "READ": {
+        "outcomes": {
+          "error": 0,
+          "success": 5922
+        },
+        "seconds": {
+          "p50": 0.008690899847483478,
+          "p95": 0.01499663814180929,
+          "p99": 0.0729444444444442
+        }
+      },
+      "CREATE": {
+        "outcomes": {
+          "success": 0
+        },
+        "seconds": {
+          "p50": null,
+          "p95": null,
+          "p99": null
+        }
+      }
+    },
+    "shard-2": {
+      "READ": {
+        "outcomes": {
+          "success": 4078
+        },
+        "seconds": {
+          "p50": 0.00860152560842717,
+          "p95": 0.014967817164179104,
+          "p99": 0.061749999999999805
+        }
+      },
+      "CREATE": {
+        "outcomes": {
+          "success": 0,
+          "rejected": 0
+        },
+        "seconds": {
+          "p50": null,
+          "p95": null,
+          "p99": null
+        }
+      },
+      "EXISTS": {
+        "outcomes": {
+          "success": 0
+        },
+        "seconds": {
+          "p50": null,
+          "p95": null,
+          "p99": null
+        }
+      },
+      "DELETE": {
+        "outcomes": {
+          "success": 0
+        },
+        "seconds": {
+          "p50": null,
+          "p95": null,
+          "p99": null
+        }
+      }
+    }
+  },
+  "calibration_windows": {
+    "p99": [
+      {
+        "metric": {
+          "operation": "CREATE",
+          "shard_id": "shard-1"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "NaN"
+          ],
+          [
+            1796912710.762,
+            "NaN"
+          ],
+          [
+            1796912715.762,
+            "NaN"
+          ],
+          [
+            1796912720.762,
+            "NaN"
+          ],
+          [
+            1796912725.762,
+            "NaN"
+          ],
+          [
+            1796912730.762,
+            "NaN"
+          ],
+          [
+            1796912735.762,
+            "NaN"
+          ],
+          [
+            1796912740.762,
+            "NaN"
+          ],
+          [
+            1796912745.762,
+            "NaN"
+          ],
+          [
+            1796912750.762,
+            "NaN"
+          ],
+          [
+            1796912755.762,
+            "NaN"
+          ],
+          [
+            1796912760.762,
+            "NaN"
+          ],
+          [
+            1796912765.762,
+            "NaN"
+          ],
+          [
+            1796912770.762,
+            "NaN"
+          ],
+          [
+            1796912775.762,
+            "NaN"
+          ],
+          [
+            1796912780.762,
+            "NaN"
+          ],
+          [
+            1796912785.762,
+            "NaN"
+          ],
+          [
+            1796912790.762,
+            "NaN"
+          ],
+          [
+            1796912795.762,
+            "NaN"
+          ],
+          [
+            1796912800.762,
+            "NaN"
+          ],
+          [
+            1796912805.762,
+            "NaN"
+          ],
+          [
+            1796912810.762,
+            "NaN"
+          ],
+          [
+            1796912815.762,
+            "NaN"
+          ],
+          [
+            1796912820.762,
+            "NaN"
+          ],
+          [
+            1796912825.762,
+            "NaN"
+          ],
+          [
+            1796912830.762,
+            "NaN"
+          ],
+          [
+            1796912835.762,
+            "NaN"
+          ],
+          [
+            1796912840.762,
+            "NaN"
+          ],
+          [
+            1796912845.762,
+            "NaN"
+          ],
+          [
+            1796912850.762,
+            "NaN"
+          ],
+          [
+            1796912855.762,
+            "NaN"
+          ],
+          [
+            1796912860.762,
+            "NaN"
+          ],
+          [
+            1796912865.762,
+            "NaN"
+          ],
+          [
+            1796912870.762,
+            "NaN"
+          ],
+          [
+            1796912875.762,
+            "NaN"
+          ],
+          [
+            1796912880.762,
+            "NaN"
+          ],
+          [
+            1796912885.762,
+            "NaN"
+          ],
+          [
+            1796912890.762,
+            "NaN"
+          ],
+          [
+            1796912895.762,
+            "NaN"
+          ],
+          [
+            1796912900.762,
+            "NaN"
+          ],
+          [
+            1796912905.762,
+            "NaN"
+          ],
+          [
+            1796912910.762,
+            "NaN"
+          ],
+          [
+            1796912915.762,
+            "NaN"
+          ],
+          [
+            1796912920.762,
+            "NaN"
+          ],
+          [
+            1796912925.762,
+            "NaN"
+          ],
+          [
+            1796912930.762,
+            "NaN"
+          ],
+          [
+            1796912935.762,
+            "NaN"
+          ],
+          [
+            1796912940.762,
+            "NaN"
+          ],
+          [
+            1796912945.762,
+            "NaN"
+          ],
+          [
+            1796912950.762,
+            "NaN"
+          ],
+          [
+            1796912955.762,
+            "NaN"
+          ],
+          [
+            1796912960.762,
+            "NaN"
+          ],
+          [
+            1796912965.762,
+            "NaN"
+          ],
+          [
+            1796912970.762,
+            "NaN"
+          ],
+          [
+            1796912975.762,
+            "NaN"
+          ],
+          [
+            1796912980.762,
+            "NaN"
+          ],
+          [
+            1796912985.762,
+            "NaN"
+          ],
+          [
+            1796912990.762,
+            "NaN"
+          ],
+          [
+            1796912995.762,
+            "NaN"
+          ],
+          [
+            1796913000.762,
+            "NaN"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "CREATE",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "NaN"
+          ],
+          [
+            1796912710.762,
+            "NaN"
+          ],
+          [
+            1796912715.762,
+            "NaN"
+          ],
+          [
+            1796912720.762,
+            "NaN"
+          ],
+          [
+            1796912725.762,
+            "NaN"
+          ],
+          [
+            1796912730.762,
+            "NaN"
+          ],
+          [
+            1796912735.762,
+            "NaN"
+          ],
+          [
+            1796912740.762,
+            "NaN"
+          ],
+          [
+            1796912745.762,
+            "NaN"
+          ],
+          [
+            1796912750.762,
+            "NaN"
+          ],
+          [
+            1796912755.762,
+            "NaN"
+          ],
+          [
+            1796912760.762,
+            "NaN"
+          ],
+          [
+            1796912765.762,
+            "NaN"
+          ],
+          [
+            1796912770.762,
+            "NaN"
+          ],
+          [
+            1796912775.762,
+            "NaN"
+          ],
+          [
+            1796912780.762,
+            "NaN"
+          ],
+          [
+            1796912785.762,
+            "NaN"
+          ],
+          [
+            1796912790.762,
+            "NaN"
+          ],
+          [
+            1796912795.762,
+            "NaN"
+          ],
+          [
+            1796912800.762,
+            "NaN"
+          ],
+          [
+            1796912805.762,
+            "NaN"
+          ],
+          [
+            1796912810.762,
+            "NaN"
+          ],
+          [
+            1796912815.762,
+            "NaN"
+          ],
+          [
+            1796912820.762,
+            "NaN"
+          ],
+          [
+            1796912825.762,
+            "NaN"
+          ],
+          [
+            1796912830.762,
+            "NaN"
+          ],
+          [
+            1796912835.762,
+            "NaN"
+          ],
+          [
+            1796912840.762,
+            "NaN"
+          ],
+          [
+            1796912845.762,
+            "NaN"
+          ],
+          [
+            1796912850.762,
+            "NaN"
+          ],
+          [
+            1796912855.762,
+            "NaN"
+          ],
+          [
+            1796912860.762,
+            "NaN"
+          ],
+          [
+            1796912865.762,
+            "NaN"
+          ],
+          [
+            1796912870.762,
+            "NaN"
+          ],
+          [
+            1796912875.762,
+            "NaN"
+          ],
+          [
+            1796912880.762,
+            "NaN"
+          ],
+          [
+            1796912885.762,
+            "NaN"
+          ],
+          [
+            1796912890.762,
+            "NaN"
+          ],
+          [
+            1796912895.762,
+            "NaN"
+          ],
+          [
+            1796912900.762,
+            "NaN"
+          ],
+          [
+            1796912905.762,
+            "NaN"
+          ],
+          [
+            1796912910.762,
+            "NaN"
+          ],
+          [
+            1796912915.762,
+            "NaN"
+          ],
+          [
+            1796912920.762,
+            "NaN"
+          ],
+          [
+            1796912925.762,
+            "NaN"
+          ],
+          [
+            1796912930.762,
+            "NaN"
+          ],
+          [
+            1796912935.762,
+            "NaN"
+          ],
+          [
+            1796912940.762,
+            "NaN"
+          ],
+          [
+            1796912945.762,
+            "NaN"
+          ],
+          [
+            1796912950.762,
+            "NaN"
+          ],
+          [
+            1796912955.762,
+            "NaN"
+          ],
+          [
+            1796912960.762,
+            "NaN"
+          ],
+          [
+            1796912965.762,
+            "NaN"
+          ],
+          [
+            1796912970.762,
+            "NaN"
+          ],
+          [
+            1796912975.762,
+            "NaN"
+          ],
+          [
+            1796912980.762,
+            "NaN"
+          ],
+          [
+            1796912985.762,
+            "NaN"
+          ],
+          [
+            1796912990.762,
+            "NaN"
+          ],
+          [
+            1796912995.762,
+            "NaN"
+          ],
+          [
+            1796913000.762,
+            "NaN"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "DELETE",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "NaN"
+          ],
+          [
+            1796912710.762,
+            "NaN"
+          ],
+          [
+            1796912715.762,
+            "NaN"
+          ],
+          [
+            1796912720.762,
+            "NaN"
+          ],
+          [
+            1796912725.762,
+            "NaN"
+          ],
+          [
+            1796912730.762,
+            "NaN"
+          ],
+          [
+            1796912735.762,
+            "NaN"
+          ],
+          [
+            1796912740.762,
+            "NaN"
+          ],
+          [
+            1796912745.762,
+            "NaN"
+          ],
+          [
+            1796912750.762,
+            "NaN"
+          ],
+          [
+            1796912755.762,
+            "NaN"
+          ],
+          [
+            1796912760.762,
+            "NaN"
+          ],
+          [
+            1796912765.762,
+            "NaN"
+          ],
+          [
+            1796912770.762,
+            "NaN"
+          ],
+          [
+            1796912775.762,
+            "NaN"
+          ],
+          [
+            1796912780.762,
+            "NaN"
+          ],
+          [
+            1796912785.762,
+            "NaN"
+          ],
+          [
+            1796912790.762,
+            "NaN"
+          ],
+          [
+            1796912795.762,
+            "NaN"
+          ],
+          [
+            1796912800.762,
+            "NaN"
+          ],
+          [
+            1796912805.762,
+            "NaN"
+          ],
+          [
+            1796912810.762,
+            "NaN"
+          ],
+          [
+            1796912815.762,
+            "NaN"
+          ],
+          [
+            1796912820.762,
+            "NaN"
+          ],
+          [
+            1796912825.762,
+            "NaN"
+          ],
+          [
+            1796912830.762,
+            "NaN"
+          ],
+          [
+            1796912835.762,
+            "NaN"
+          ],
+          [
+            1796912840.762,
+            "NaN"
+          ],
+          [
+            1796912845.762,
+            "NaN"
+          ],
+          [
+            1796912850.762,
+            "NaN"
+          ],
+          [
+            1796912855.762,
+            "NaN"
+          ],
+          [
+            1796912860.762,
+            "NaN"
+          ],
+          [
+            1796912865.762,
+            "NaN"
+          ],
+          [
+            1796912870.762,
+            "NaN"
+          ],
+          [
+            1796912875.762,
+            "NaN"
+          ],
+          [
+            1796912880.762,
+            "NaN"
+          ],
+          [
+            1796912885.762,
+            "NaN"
+          ],
+          [
+            1796912890.762,
+            "NaN"
+          ],
+          [
+            1796912895.762,
+            "NaN"
+          ],
+          [
+            1796912900.762,
+            "NaN"
+          ],
+          [
+            1796912905.762,
+            "NaN"
+          ],
+          [
+            1796912910.762,
+            "NaN"
+          ],
+          [
+            1796912915.762,
+            "NaN"
+          ],
+          [
+            1796912920.762,
+            "NaN"
+          ],
+          [
+            1796912925.762,
+            "NaN"
+          ],
+          [
+            1796912930.762,
+            "NaN"
+          ],
+          [
+            1796912935.762,
+            "NaN"
+          ],
+          [
+            1796912940.762,
+            "NaN"
+          ],
+          [
+            1796912945.762,
+            "NaN"
+          ],
+          [
+            1796912950.762,
+            "NaN"
+          ],
+          [
+            1796912955.762,
+            "NaN"
+          ],
+          [
+            1796912960.762,
+            "NaN"
+          ],
+          [
+            1796912965.762,
+            "NaN"
+          ],
+          [
+            1796912970.762,
+            "NaN"
+          ],
+          [
+            1796912975.762,
+            "NaN"
+          ],
+          [
+            1796912980.762,
+            "NaN"
+          ],
+          [
+            1796912985.762,
+            "NaN"
+          ],
+          [
+            1796912990.762,
+            "NaN"
+          ],
+          [
+            1796912995.762,
+            "NaN"
+          ],
+          [
+            1796913000.762,
+            "NaN"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "EXISTS",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "NaN"
+          ],
+          [
+            1796912710.762,
+            "NaN"
+          ],
+          [
+            1796912715.762,
+            "NaN"
+          ],
+          [
+            1796912720.762,
+            "NaN"
+          ],
+          [
+            1796912725.762,
+            "NaN"
+          ],
+          [
+            1796912730.762,
+            "NaN"
+          ],
+          [
+            1796912735.762,
+            "NaN"
+          ],
+          [
+            1796912740.762,
+            "NaN"
+          ],
+          [
+            1796912745.762,
+            "NaN"
+          ],
+          [
+            1796912750.762,
+            "NaN"
+          ],
+          [
+            1796912755.762,
+            "NaN"
+          ],
+          [
+            1796912760.762,
+            "NaN"
+          ],
+          [
+            1796912765.762,
+            "NaN"
+          ],
+          [
+            1796912770.762,
+            "NaN"
+          ],
+          [
+            1796912775.762,
+            "NaN"
+          ],
+          [
+            1796912780.762,
+            "NaN"
+          ],
+          [
+            1796912785.762,
+            "NaN"
+          ],
+          [
+            1796912790.762,
+            "NaN"
+          ],
+          [
+            1796912795.762,
+            "NaN"
+          ],
+          [
+            1796912800.762,
+            "NaN"
+          ],
+          [
+            1796912805.762,
+            "NaN"
+          ],
+          [
+            1796912810.762,
+            "NaN"
+          ],
+          [
+            1796912815.762,
+            "NaN"
+          ],
+          [
+            1796912820.762,
+            "NaN"
+          ],
+          [
+            1796912825.762,
+            "NaN"
+          ],
+          [
+            1796912830.762,
+            "NaN"
+          ],
+          [
+            1796912835.762,
+            "NaN"
+          ],
+          [
+            1796912840.762,
+            "NaN"
+          ],
+          [
+            1796912845.762,
+            "NaN"
+          ],
+          [
+            1796912850.762,
+            "NaN"
+          ],
+          [
+            1796912855.762,
+            "NaN"
+          ],
+          [
+            1796912860.762,
+            "NaN"
+          ],
+          [
+            1796912865.762,
+            "NaN"
+          ],
+          [
+            1796912870.762,
+            "NaN"
+          ],
+          [
+            1796912875.762,
+            "NaN"
+          ],
+          [
+            1796912880.762,
+            "NaN"
+          ],
+          [
+            1796912885.762,
+            "NaN"
+          ],
+          [
+            1796912890.762,
+            "NaN"
+          ],
+          [
+            1796912895.762,
+            "NaN"
+          ],
+          [
+            1796912900.762,
+            "NaN"
+          ],
+          [
+            1796912905.762,
+            "NaN"
+          ],
+          [
+            1796912910.762,
+            "NaN"
+          ],
+          [
+            1796912915.762,
+            "NaN"
+          ],
+          [
+            1796912920.762,
+            "NaN"
+          ],
+          [
+            1796912925.762,
+            "NaN"
+          ],
+          [
+            1796912930.762,
+            "NaN"
+          ],
+          [
+            1796912935.762,
+            "NaN"
+          ],
+          [
+            1796912940.762,
+            "NaN"
+          ],
+          [
+            1796912945.762,
+            "NaN"
+          ],
+          [
+            1796912950.762,
+            "NaN"
+          ],
+          [
+            1796912955.762,
+            "NaN"
+          ],
+          [
+            1796912960.762,
+            "NaN"
+          ],
+          [
+            1796912965.762,
+            "NaN"
+          ],
+          [
+            1796912970.762,
+            "NaN"
+          ],
+          [
+            1796912975.762,
+            "NaN"
+          ],
+          [
+            1796912980.762,
+            "NaN"
+          ],
+          [
+            1796912985.762,
+            "NaN"
+          ],
+          [
+            1796912990.762,
+            "NaN"
+          ],
+          [
+            1796912995.762,
+            "NaN"
+          ],
+          [
+            1796913000.762,
+            "NaN"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "READ",
+          "shard_id": "shard-1"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "0.04735999999999998"
+          ],
+          [
+            1796912710.762,
+            "0.10962500000000135"
+          ],
+          [
+            1796912715.762,
+            "0.10925000000000025"
+          ],
+          [
+            1796912720.762,
+            "0.10675000000000025"
+          ],
+          [
+            1796912725.762,
+            "0.10687499999999885"
+          ],
+          [
+            1796912730.762,
+            "0.10925000000000025"
+          ],
+          [
+            1796912735.762,
+            "0.11137499999999914"
+          ],
+          [
+            1796912740.762,
+            "0.11375000000000013"
+          ],
+          [
+            1796912745.762,
+            "0.11"
+          ],
+          [
+            1796912750.762,
+            "0.11"
+          ],
+          [
+            1796912755.762,
+            "0.11162499999999857"
+          ],
+          [
+            1796912760.762,
+            "0.036683333333333165"
+          ],
+          [
+            1796912765.762,
+            "0.025149999999999964"
+          ],
+          [
+            1796912770.762,
+            "0.07708333333333306"
+          ],
+          [
+            1796912775.762,
+            "0.07699999999999954"
+          ],
+          [
+            1796912780.762,
+            "0.0777500000000001"
+          ],
+          [
+            1796912785.762,
+            "0.07866666666666706"
+          ],
+          [
+            1796912790.762,
+            "0.07883333333333342"
+          ],
+          [
+            1796912795.762,
+            "0.07758333333333374"
+          ],
+          [
+            1796912800.762,
+            "0.07858333333333267"
+          ],
+          [
+            1796912805.762,
+            "0.07858333333333267"
+          ],
+          [
+            1796912810.762,
+            "0.07749999999999935"
+          ],
+          [
+            1796912815.762,
+            "0.07666666666666677"
+          ],
+          [
+            1796912820.762,
+            "0.03661666666666695"
+          ],
+          [
+            1796912825.762,
+            "0.03289999999999957"
+          ],
+          [
+            1796912830.762,
+            "0.05929999999999965"
+          ],
+          [
+            1796912835.762,
+            "0.05885000000000025"
+          ],
+          [
+            1796912840.762,
+            "0.058800000000000734"
+          ],
+          [
+            1796912845.762,
+            "0.05845000000000003"
+          ],
+          [
+            1796912850.762,
+            "0.058899999999999425"
+          ],
+          [
+            1796912855.762,
+            "0.058899999999999425"
+          ],
+          [
+            1796912860.762,
+            "0.058800000000000734"
+          ],
+          [
+            1796912865.762,
+            "0.058899999999999425"
+          ],
+          [
+            1796912870.762,
+            "0.05865000000000029"
+          ],
+          [
+            1796912875.762,
+            "0.05939999999999995"
+          ],
+          [
+            1796912880.762,
+            "0.023819999999999772"
+          ],
+          [
+            1796912885.762,
+            "0.05637500000000068"
+          ],
+          [
+            1796912890.762,
+            "0.07625000000000048"
+          ],
+          [
+            1796912895.762,
+            "0.07558333333333345"
+          ],
+          [
+            1796912900.762,
+            "0.07783333333333368"
+          ],
+          [
+            1796912905.762,
+            "0.07699999999999954"
+          ],
+          [
+            1796912910.762,
+            "0.07724999999999942"
+          ],
+          [
+            1796912915.762,
+            "0.07675000000000036"
+          ],
+          [
+            1796912920.762,
+            "0.07699999999999954"
+          ],
+          [
+            1796912925.762,
+            "0.07625000000000048"
+          ],
+          [
+            1796912930.762,
+            "0.07549999999999987"
+          ],
+          [
+            1796912935.762,
+            "0.07591666666666616"
+          ],
+          [
+            1796912940.762,
+            "0.03666666666666678"
+          ],
+          [
+            1796912945.762,
+            "0.0357800000000002"
+          ],
+          [
+            1796912950.762,
+            "0.07475000000000022"
+          ],
+          [
+            1796912955.762,
+            "0.07389999999999962"
+          ],
+          [
+            1796912960.762,
+            "0.07385000000000044"
+          ],
+          [
+            1796912965.762,
+            "0.07399999999999993"
+          ],
+          [
+            1796912970.762,
+            "0.07394999999999981"
+          ],
+          [
+            1796912975.762,
+            "0.0744500000000003"
+          ],
+          [
+            1796912980.762,
+            "0.07485000000000053"
+          ],
+          [
+            1796912985.762,
+            "0.07556250000000045"
+          ],
+          [
+            1796912990.762,
+            "0.075"
+          ],
+          [
+            1796912995.762,
+            "0.07543750000000007"
+          ],
+          [
+            1796913000.762,
+            "0.03762500000000013"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "READ",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "0.019541666666666638"
+          ],
+          [
+            1796912710.762,
+            "0.03987500000000011"
+          ],
+          [
+            1796912715.762,
+            "0.039925000000000016"
+          ],
+          [
+            1796912720.762,
+            "0.04026666666666682"
+          ],
+          [
+            1796912725.762,
+            "0.04056666666666674"
+          ],
+          [
+            1796912730.762,
+            "0.04029999999999961"
+          ],
+          [
+            1796912735.762,
+            "0.040033333333333435"
+          ],
+          [
+            1796912740.762,
+            "0.039979999999999745"
+          ],
+          [
+            1796912745.762,
+            "0.03642000000000017"
+          ],
+          [
+            1796912750.762,
+            "0.03631999999999994"
+          ],
+          [
+            1796912755.762,
+            "0.03579999999999995"
+          ],
+          [
+            1796912760.762,
+            "0.03184999999999994"
+          ],
+          [
+            1796912765.762,
+            "0.03819999999999992"
+          ],
+          [
+            1796912770.762,
+            "0.0628333333333327"
+          ],
+          [
+            1796912775.762,
+            "0.06258333333333277"
+          ],
+          [
+            1796912780.762,
+            "0.0621666666666673"
+          ],
+          [
+            1796912785.762,
+            "0.061416666666666675"
+          ],
+          [
+            1796912790.762,
+            "0.061083333333333975"
+          ],
+          [
+            1796912795.762,
+            "0.0620833333333329"
+          ],
+          [
+            1796912800.762,
+            "0.061333333333333906"
+          ],
+          [
+            1796912805.762,
+            "0.06166666666666661"
+          ],
+          [
+            1796912810.762,
+            "0.06300000000000068"
+          ],
+          [
+            1796912815.762,
+            "0.06191666666666736"
+          ],
+          [
+            1796912820.762,
+            "0.03166666666666677"
+          ],
+          [
+            1796912825.762,
+            "0.04569999999999912"
+          ],
+          [
+            1796912830.762,
+            "0.06784374999999995"
+          ],
+          [
+            1796912835.762,
+            "0.06809375000000031"
+          ],
+          [
+            1796912840.762,
+            "0.06818750000000029"
+          ],
+          [
+            1796912845.762,
+            "0.06865624999999995"
+          ],
+          [
+            1796912850.762,
+            "0.06831249999999975"
+          ],
+          [
+            1796912855.762,
+            "0.06824999999999995"
+          ],
+          [
+            1796912860.762,
+            "0.06815624999999997"
+          ],
+          [
+            1796912865.762,
+            "0.06834374999999993"
+          ],
+          [
+            1796912870.762,
+            "0.06856249999999997"
+          ],
+          [
+            1796912875.762,
+            "0.06856249999999997"
+          ],
+          [
+            1796912880.762,
+            "0.039566666666666674"
+          ],
+          [
+            1796912885.762,
+            "0.03850000000000034"
+          ],
+          [
+            1796912890.762,
+            "0.0788749999999998"
+          ],
+          [
+            1796912895.762,
+            "0.07916666666666652"
+          ],
+          [
+            1796912900.762,
+            "0.07820833333333317"
+          ],
+          [
+            1796912905.762,
+            "0.07895833333333345"
+          ],
+          [
+            1796912910.762,
+            "0.07912499999999974"
+          ],
+          [
+            1796912915.762,
+            "0.07962500000000008"
+          ],
+          [
+            1796912920.762,
+            "0.07920833333333333"
+          ],
+          [
+            1796912925.762,
+            "0.07962500000000008"
+          ],
+          [
+            1796912930.762,
+            "0.07950000000000013"
+          ],
+          [
+            1796912935.762,
+            "0.07899999999999976"
+          ],
+          [
+            1796912940.762,
+            "0.0741666666666666"
+          ],
+          [
+            1796912945.762,
+            "0.01992500000000002"
+          ],
+          [
+            1796912950.762,
+            "0.039100000000000246"
+          ],
+          [
+            1796912955.762,
+            "0.039449999999999825"
+          ],
+          [
+            1796912960.762,
+            "0.03895000000000029"
+          ],
+          [
+            1796912965.762,
+            "0.038866666666666855"
+          ],
+          [
+            1796912970.762,
+            "0.03866666666666658"
+          ],
+          [
+            1796912975.762,
+            "0.038400000000000094"
+          ],
+          [
+            1796912980.762,
+            "0.03830000000000012"
+          ],
+          [
+            1796912985.762,
+            "0.038200000000000144"
+          ],
+          [
+            1796912990.762,
+            "0.0385333333333335"
+          ],
+          [
+            1796912995.762,
+            "0.03892000000000009"
+          ],
+          [
+            1796913000.762,
+            "0.033599999999999824"
+          ]
+        ]
+      }
+    ],
+    "samples": [
+      {
+        "metric": {
+          "operation": "CREATE",
+          "shard_id": "shard-1"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "0"
+          ],
+          [
+            1796912710.762,
+            "0"
+          ],
+          [
+            1796912715.762,
+            "0"
+          ],
+          [
+            1796912720.762,
+            "0"
+          ],
+          [
+            1796912725.762,
+            "0"
+          ],
+          [
+            1796912730.762,
+            "0"
+          ],
+          [
+            1796912735.762,
+            "0"
+          ],
+          [
+            1796912740.762,
+            "0"
+          ],
+          [
+            1796912745.762,
+            "0"
+          ],
+          [
+            1796912750.762,
+            "0"
+          ],
+          [
+            1796912755.762,
+            "0"
+          ],
+          [
+            1796912760.762,
+            "0"
+          ],
+          [
+            1796912765.762,
+            "0"
+          ],
+          [
+            1796912770.762,
+            "0"
+          ],
+          [
+            1796912775.762,
+            "0"
+          ],
+          [
+            1796912780.762,
+            "0"
+          ],
+          [
+            1796912785.762,
+            "0"
+          ],
+          [
+            1796912790.762,
+            "0"
+          ],
+          [
+            1796912795.762,
+            "0"
+          ],
+          [
+            1796912800.762,
+            "0"
+          ],
+          [
+            1796912805.762,
+            "0"
+          ],
+          [
+            1796912810.762,
+            "0"
+          ],
+          [
+            1796912815.762,
+            "0"
+          ],
+          [
+            1796912820.762,
+            "0"
+          ],
+          [
+            1796912825.762,
+            "0"
+          ],
+          [
+            1796912830.762,
+            "0"
+          ],
+          [
+            1796912835.762,
+            "0"
+          ],
+          [
+            1796912840.762,
+            "0"
+          ],
+          [
+            1796912845.762,
+            "0"
+          ],
+          [
+            1796912850.762,
+            "0"
+          ],
+          [
+            1796912855.762,
+            "0"
+          ],
+          [
+            1796912860.762,
+            "0"
+          ],
+          [
+            1796912865.762,
+            "0"
+          ],
+          [
+            1796912870.762,
+            "0"
+          ],
+          [
+            1796912875.762,
+            "0"
+          ],
+          [
+            1796912880.762,
+            "0"
+          ],
+          [
+            1796912885.762,
+            "0"
+          ],
+          [
+            1796912890.762,
+            "0"
+          ],
+          [
+            1796912895.762,
+            "0"
+          ],
+          [
+            1796912900.762,
+            "0"
+          ],
+          [
+            1796912905.762,
+            "0"
+          ],
+          [
+            1796912910.762,
+            "0"
+          ],
+          [
+            1796912915.762,
+            "0"
+          ],
+          [
+            1796912920.762,
+            "0"
+          ],
+          [
+            1796912925.762,
+            "0"
+          ],
+          [
+            1796912930.762,
+            "0"
+          ],
+          [
+            1796912935.762,
+            "0"
+          ],
+          [
+            1796912940.762,
+            "0"
+          ],
+          [
+            1796912945.762,
+            "0"
+          ],
+          [
+            1796912950.762,
+            "0"
+          ],
+          [
+            1796912955.762,
+            "0"
+          ],
+          [
+            1796912960.762,
+            "0"
+          ],
+          [
+            1796912965.762,
+            "0"
+          ],
+          [
+            1796912970.762,
+            "0"
+          ],
+          [
+            1796912975.762,
+            "0"
+          ],
+          [
+            1796912980.762,
+            "0"
+          ],
+          [
+            1796912985.762,
+            "0"
+          ],
+          [
+            1796912990.762,
+            "0"
+          ],
+          [
+            1796912995.762,
+            "0"
+          ],
+          [
+            1796913000.762,
+            "0"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "CREATE",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "0"
+          ],
+          [
+            1796912710.762,
+            "0"
+          ],
+          [
+            1796912715.762,
+            "0"
+          ],
+          [
+            1796912720.762,
+            "0"
+          ],
+          [
+            1796912725.762,
+            "0"
+          ],
+          [
+            1796912730.762,
+            "0"
+          ],
+          [
+            1796912735.762,
+            "0"
+          ],
+          [
+            1796912740.762,
+            "0"
+          ],
+          [
+            1796912745.762,
+            "0"
+          ],
+          [
+            1796912750.762,
+            "0"
+          ],
+          [
+            1796912755.762,
+            "0"
+          ],
+          [
+            1796912760.762,
+            "0"
+          ],
+          [
+            1796912765.762,
+            "0"
+          ],
+          [
+            1796912770.762,
+            "0"
+          ],
+          [
+            1796912775.762,
+            "0"
+          ],
+          [
+            1796912780.762,
+            "0"
+          ],
+          [
+            1796912785.762,
+            "0"
+          ],
+          [
+            1796912790.762,
+            "0"
+          ],
+          [
+            1796912795.762,
+            "0"
+          ],
+          [
+            1796912800.762,
+            "0"
+          ],
+          [
+            1796912805.762,
+            "0"
+          ],
+          [
+            1796912810.762,
+            "0"
+          ],
+          [
+            1796912815.762,
+            "0"
+          ],
+          [
+            1796912820.762,
+            "0"
+          ],
+          [
+            1796912825.762,
+            "0"
+          ],
+          [
+            1796912830.762,
+            "0"
+          ],
+          [
+            1796912835.762,
+            "0"
+          ],
+          [
+            1796912840.762,
+            "0"
+          ],
+          [
+            1796912845.762,
+            "0"
+          ],
+          [
+            1796912850.762,
+            "0"
+          ],
+          [
+            1796912855.762,
+            "0"
+          ],
+          [
+            1796912860.762,
+            "0"
+          ],
+          [
+            1796912865.762,
+            "0"
+          ],
+          [
+            1796912870.762,
+            "0"
+          ],
+          [
+            1796912875.762,
+            "0"
+          ],
+          [
+            1796912880.762,
+            "0"
+          ],
+          [
+            1796912885.762,
+            "0"
+          ],
+          [
+            1796912890.762,
+            "0"
+          ],
+          [
+            1796912895.762,
+            "0"
+          ],
+          [
+            1796912900.762,
+            "0"
+          ],
+          [
+            1796912905.762,
+            "0"
+          ],
+          [
+            1796912910.762,
+            "0"
+          ],
+          [
+            1796912915.762,
+            "0"
+          ],
+          [
+            1796912920.762,
+            "0"
+          ],
+          [
+            1796912925.762,
+            "0"
+          ],
+          [
+            1796912930.762,
+            "0"
+          ],
+          [
+            1796912935.762,
+            "0"
+          ],
+          [
+            1796912940.762,
+            "0"
+          ],
+          [
+            1796912945.762,
+            "0"
+          ],
+          [
+            1796912950.762,
+            "0"
+          ],
+          [
+            1796912955.762,
+            "0"
+          ],
+          [
+            1796912960.762,
+            "0"
+          ],
+          [
+            1796912965.762,
+            "0"
+          ],
+          [
+            1796912970.762,
+            "0"
+          ],
+          [
+            1796912975.762,
+            "0"
+          ],
+          [
+            1796912980.762,
+            "0"
+          ],
+          [
+            1796912985.762,
+            "0"
+          ],
+          [
+            1796912990.762,
+            "0"
+          ],
+          [
+            1796912995.762,
+            "0"
+          ],
+          [
+            1796913000.762,
+            "0"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "DELETE",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "0"
+          ],
+          [
+            1796912710.762,
+            "0"
+          ],
+          [
+            1796912715.762,
+            "0"
+          ],
+          [
+            1796912720.762,
+            "0"
+          ],
+          [
+            1796912725.762,
+            "0"
+          ],
+          [
+            1796912730.762,
+            "0"
+          ],
+          [
+            1796912735.762,
+            "0"
+          ],
+          [
+            1796912740.762,
+            "0"
+          ],
+          [
+            1796912745.762,
+            "0"
+          ],
+          [
+            1796912750.762,
+            "0"
+          ],
+          [
+            1796912755.762,
+            "0"
+          ],
+          [
+            1796912760.762,
+            "0"
+          ],
+          [
+            1796912765.762,
+            "0"
+          ],
+          [
+            1796912770.762,
+            "0"
+          ],
+          [
+            1796912775.762,
+            "0"
+          ],
+          [
+            1796912780.762,
+            "0"
+          ],
+          [
+            1796912785.762,
+            "0"
+          ],
+          [
+            1796912790.762,
+            "0"
+          ],
+          [
+            1796912795.762,
+            "0"
+          ],
+          [
+            1796912800.762,
+            "0"
+          ],
+          [
+            1796912805.762,
+            "0"
+          ],
+          [
+            1796912810.762,
+            "0"
+          ],
+          [
+            1796912815.762,
+            "0"
+          ],
+          [
+            1796912820.762,
+            "0"
+          ],
+          [
+            1796912825.762,
+            "0"
+          ],
+          [
+            1796912830.762,
+            "0"
+          ],
+          [
+            1796912835.762,
+            "0"
+          ],
+          [
+            1796912840.762,
+            "0"
+          ],
+          [
+            1796912845.762,
+            "0"
+          ],
+          [
+            1796912850.762,
+            "0"
+          ],
+          [
+            1796912855.762,
+            "0"
+          ],
+          [
+            1796912860.762,
+            "0"
+          ],
+          [
+            1796912865.762,
+            "0"
+          ],
+          [
+            1796912870.762,
+            "0"
+          ],
+          [
+            1796912875.762,
+            "0"
+          ],
+          [
+            1796912880.762,
+            "0"
+          ],
+          [
+            1796912885.762,
+            "0"
+          ],
+          [
+            1796912890.762,
+            "0"
+          ],
+          [
+            1796912895.762,
+            "0"
+          ],
+          [
+            1796912900.762,
+            "0"
+          ],
+          [
+            1796912905.762,
+            "0"
+          ],
+          [
+            1796912910.762,
+            "0"
+          ],
+          [
+            1796912915.762,
+            "0"
+          ],
+          [
+            1796912920.762,
+            "0"
+          ],
+          [
+            1796912925.762,
+            "0"
+          ],
+          [
+            1796912930.762,
+            "0"
+          ],
+          [
+            1796912935.762,
+            "0"
+          ],
+          [
+            1796912940.762,
+            "0"
+          ],
+          [
+            1796912945.762,
+            "0"
+          ],
+          [
+            1796912950.762,
+            "0"
+          ],
+          [
+            1796912955.762,
+            "0"
+          ],
+          [
+            1796912960.762,
+            "0"
+          ],
+          [
+            1796912965.762,
+            "0"
+          ],
+          [
+            1796912970.762,
+            "0"
+          ],
+          [
+            1796912975.762,
+            "0"
+          ],
+          [
+            1796912980.762,
+            "0"
+          ],
+          [
+            1796912985.762,
+            "0"
+          ],
+          [
+            1796912990.762,
+            "0"
+          ],
+          [
+            1796912995.762,
+            "0"
+          ],
+          [
+            1796913000.762,
+            "0"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "EXISTS",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "0"
+          ],
+          [
+            1796912710.762,
+            "0"
+          ],
+          [
+            1796912715.762,
+            "0"
+          ],
+          [
+            1796912720.762,
+            "0"
+          ],
+          [
+            1796912725.762,
+            "0"
+          ],
+          [
+            1796912730.762,
+            "0"
+          ],
+          [
+            1796912735.762,
+            "0"
+          ],
+          [
+            1796912740.762,
+            "0"
+          ],
+          [
+            1796912745.762,
+            "0"
+          ],
+          [
+            1796912750.762,
+            "0"
+          ],
+          [
+            1796912755.762,
+            "0"
+          ],
+          [
+            1796912760.762,
+            "0"
+          ],
+          [
+            1796912765.762,
+            "0"
+          ],
+          [
+            1796912770.762,
+            "0"
+          ],
+          [
+            1796912775.762,
+            "0"
+          ],
+          [
+            1796912780.762,
+            "0"
+          ],
+          [
+            1796912785.762,
+            "0"
+          ],
+          [
+            1796912790.762,
+            "0"
+          ],
+          [
+            1796912795.762,
+            "0"
+          ],
+          [
+            1796912800.762,
+            "0"
+          ],
+          [
+            1796912805.762,
+            "0"
+          ],
+          [
+            1796912810.762,
+            "0"
+          ],
+          [
+            1796912815.762,
+            "0"
+          ],
+          [
+            1796912820.762,
+            "0"
+          ],
+          [
+            1796912825.762,
+            "0"
+          ],
+          [
+            1796912830.762,
+            "0"
+          ],
+          [
+            1796912835.762,
+            "0"
+          ],
+          [
+            1796912840.762,
+            "0"
+          ],
+          [
+            1796912845.762,
+            "0"
+          ],
+          [
+            1796912850.762,
+            "0"
+          ],
+          [
+            1796912855.762,
+            "0"
+          ],
+          [
+            1796912860.762,
+            "0"
+          ],
+          [
+            1796912865.762,
+            "0"
+          ],
+          [
+            1796912870.762,
+            "0"
+          ],
+          [
+            1796912875.762,
+            "0"
+          ],
+          [
+            1796912880.762,
+            "0"
+          ],
+          [
+            1796912885.762,
+            "0"
+          ],
+          [
+            1796912890.762,
+            "0"
+          ],
+          [
+            1796912895.762,
+            "0"
+          ],
+          [
+            1796912900.762,
+            "0"
+          ],
+          [
+            1796912905.762,
+            "0"
+          ],
+          [
+            1796912910.762,
+            "0"
+          ],
+          [
+            1796912915.762,
+            "0"
+          ],
+          [
+            1796912920.762,
+            "0"
+          ],
+          [
+            1796912925.762,
+            "0"
+          ],
+          [
+            1796912930.762,
+            "0"
+          ],
+          [
+            1796912935.762,
+            "0"
+          ],
+          [
+            1796912940.762,
+            "0"
+          ],
+          [
+            1796912945.762,
+            "0"
+          ],
+          [
+            1796912950.762,
+            "0"
+          ],
+          [
+            1796912955.762,
+            "0"
+          ],
+          [
+            1796912960.762,
+            "0"
+          ],
+          [
+            1796912965.762,
+            "0"
+          ],
+          [
+            1796912970.762,
+            "0"
+          ],
+          [
+            1796912975.762,
+            "0"
+          ],
+          [
+            1796912980.762,
+            "0"
+          ],
+          [
+            1796912985.762,
+            "0"
+          ],
+          [
+            1796912990.762,
+            "0"
+          ],
+          [
+            1796912995.762,
+            "0"
+          ],
+          [
+            1796913000.762,
+            "0"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "READ",
+          "shard_id": "shard-1"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "1016.7272727272726"
+          ],
+          [
+            1796912710.762,
+            "1006.9090909090909"
+          ],
+          [
+            1796912715.762,
+            "1010.1818181818181"
+          ],
+          [
+            1796912720.762,
+            "1032"
+          ],
+          [
+            1796912725.762,
+            "1030.9090909090908"
+          ],
+          [
+            1796912730.762,
+            "1010.1818181818181"
+          ],
+          [
+            1796912735.762,
+            "991.6363636363635"
+          ],
+          [
+            1796912740.762,
+            "970.9090909090909"
+          ],
+          [
+            1796912745.762,
+            "1003.6363636363635"
+          ],
+          [
+            1796912750.762,
+            "1003.6363636363635"
+          ],
+          [
+            1796912755.762,
+            "989.4545454545454"
+          ],
+          [
+            1796912760.762,
+            "980.7272727272726"
+          ],
+          [
+            1796912765.762,
+            "975.2727272727273"
+          ],
+          [
+            1796912770.762,
+            "954.5454545454545"
+          ],
+          [
+            1796912775.762,
+            "955.6363636363635"
+          ],
+          [
+            1796912780.762,
+            "945.8181818181818"
+          ],
+          [
+            1796912785.762,
+            "933.8181818181818"
+          ],
+          [
+            1796912790.762,
+            "931.6363636363635"
+          ],
+          [
+            1796912795.762,
+            "947.9999999999999"
+          ],
+          [
+            1796912800.762,
+            "934.9090909090909"
+          ],
+          [
+            1796912805.762,
+            "934.9090909090909"
+          ],
+          [
+            1796912810.762,
+            "949.090909090909"
+          ],
+          [
+            1796912815.762,
+            "959.9999999999999"
+          ],
+          [
+            1796912820.762,
+            "985.090909090909"
+          ],
+          [
+            1796912825.762,
+            "995.9999999999999"
+          ],
+          [
+            1796912830.762,
+            "997.090909090909"
+          ],
+          [
+            1796912835.762,
+            "1006.9090909090909"
+          ],
+          [
+            1796912840.762,
+            "1007.9999999999999"
+          ],
+          [
+            1796912845.762,
+            "1015.6363636363635"
+          ],
+          [
+            1796912850.762,
+            "1005.8181818181818"
+          ],
+          [
+            1796912855.762,
+            "1005.8181818181818"
+          ],
+          [
+            1796912860.762,
+            "1007.9999999999999"
+          ],
+          [
+            1796912865.762,
+            "1005.8181818181818"
+          ],
+          [
+            1796912870.762,
+            "1011.2727272727273"
+          ],
+          [
+            1796912875.762,
+            "994.9090909090909"
+          ],
+          [
+            1796912880.762,
+            "991.6363636363635"
+          ],
+          [
+            1796912885.762,
+            "979.6363636363635"
+          ],
+          [
+            1796912890.762,
+            "965.4545454545454"
+          ],
+          [
+            1796912895.762,
+            "974.1818181818181"
+          ],
+          [
+            1796912900.762,
+            "944.7272727272726"
+          ],
+          [
+            1796912905.762,
+            "955.6363636363635"
+          ],
+          [
+            1796912910.762,
+            "952.3636363636363"
+          ],
+          [
+            1796912915.762,
+            "958.9090909090909"
+          ],
+          [
+            1796912920.762,
+            "955.6363636363635"
+          ],
+          [
+            1796912925.762,
+            "965.4545454545454"
+          ],
+          [
+            1796912930.762,
+            "975.2727272727273"
+          ],
+          [
+            1796912935.762,
+            "969.8181818181818"
+          ],
+          [
+            1796912940.762,
+            "981.8181818181818"
+          ],
+          [
+            1796912945.762,
+            "993.8181818181818"
+          ],
+          [
+            1796912950.762,
+            "987.2727272727273"
+          ],
+          [
+            1796912955.762,
+            "1005.8181818181818"
+          ],
+          [
+            1796912960.762,
+            "1006.9090909090909"
+          ],
+          [
+            1796912965.762,
+            "1003.6363636363635"
+          ],
+          [
+            1796912970.762,
+            "1004.7272727272726"
+          ],
+          [
+            1796912975.762,
+            "993.8181818181818"
+          ],
+          [
+            1796912980.762,
+            "985.090909090909"
+          ],
+          [
+            1796912985.762,
+            "971.9999999999999"
+          ],
+          [
+            1796912990.762,
+            "981.8181818181818"
+          ],
+          [
+            1796912995.762,
+            "974.1818181818181"
+          ],
+          [
+            1796913000.762,
+            "976.3636363636363"
+          ]
+        ]
+      },
+      {
+        "metric": {
+          "operation": "READ",
+          "shard_id": "shard-2"
+        },
+        "values": [
+          [
+            1796912705.762,
+            "665.4545454545454"
+          ],
+          [
+            1796912710.762,
+            "660"
+          ],
+          [
+            1796912715.762,
+            "657.8181818181818"
+          ],
+          [
+            1796912720.762,
+            "645.8181818181818"
+          ],
+          [
+            1796912725.762,
+            "636"
+          ],
+          [
+            1796912730.762,
+            "644.7272727272726"
+          ],
+          [
+            1796912735.762,
+            "653.4545454545454"
+          ],
+          [
+            1796912740.762,
+            "655.6363636363636"
+          ],
+          [
+            1796912745.762,
+            "631.6363636363636"
+          ],
+          [
+            1796912750.762,
+            "637.090909090909"
+          ],
+          [
+            1796912755.762,
+            "665.4545454545454"
+          ],
+          [
+            1796912760.762,
+            "682.9090909090909"
+          ],
+          [
+            1796912765.762,
+            "693.8181818181818"
+          ],
+          [
+            1796912770.762,
+            "704.7272727272726"
+          ],
+          [
+            1796912775.762,
+            "708"
+          ],
+          [
+            1796912780.762,
+            "713.4545454545454"
+          ],
+          [
+            1796912785.762,
+            "723.2727272727273"
+          ],
+          [
+            1796912790.762,
+            "727.6363636363636"
+          ],
+          [
+            1796912795.762,
+            "714.5454545454545"
+          ],
+          [
+            1796912800.762,
+            "724.3636363636363"
+          ],
+          [
+            1796912805.762,
+            "720"
+          ],
+          [
+            1796912810.762,
+            "702.5454545454545"
+          ],
+          [
+            1796912815.762,
+            "716.7272727272726"
+          ],
+          [
+            1796912820.762,
+            "709.090909090909"
+          ],
+          [
+            1796912825.762,
+            "701.4545454545454"
+          ],
+          [
+            1796912830.762,
+            "686.1818181818181"
+          ],
+          [
+            1796912835.762,
+            "677.4545454545454"
+          ],
+          [
+            1796912840.762,
+            "674.1818181818181"
+          ],
+          [
+            1796912845.762,
+            "657.8181818181818"
+          ],
+          [
+            1796912850.762,
+            "669.8181818181818"
+          ],
+          [
+            1796912855.762,
+            "672"
+          ],
+          [
+            1796912860.762,
+            "675.2727272727273"
+          ],
+          [
+            1796912865.762,
+            "668.7272727272726"
+          ],
+          [
+            1796912870.762,
+            "661.090909090909"
+          ],
+          [
+            1796912875.762,
+            "661.090909090909"
+          ],
+          [
+            1796912880.762,
+            "668.7272727272726"
+          ],
+          [
+            1796912885.762,
+            "670.9090909090909"
+          ],
+          [
+            1796912890.762,
+            "662.1818181818181"
+          ],
+          [
+            1796912895.762,
+            "654.5454545454545"
+          ],
+          [
+            1796912900.762,
+            "679.6363636363636"
+          ],
+          [
+            1796912905.762,
+            "660"
+          ],
+          [
+            1796912910.762,
+            "655.6363636363636"
+          ],
+          [
+            1796912915.762,
+            "642.5454545454545"
+          ],
+          [
+            1796912920.762,
+            "653.4545454545454"
+          ],
+          [
+            1796912925.762,
+            "642.5454545454545"
+          ],
+          [
+            1796912930.762,
+            "645.8181818181818"
+          ],
+          [
+            1796912935.762,
+            "658.9090909090909"
+          ],
+          [
+            1796912940.762,
+            "665.4545454545454"
+          ],
+          [
+            1796912945.762,
+            "670.9090909090909"
+          ],
+          [
+            1796912950.762,
+            "674.1818181818181"
+          ],
+          [
+            1796912955.762,
+            "666.5454545454545"
+          ],
+          [
+            1796912960.762,
+            "677.4545454545454"
+          ],
+          [
+            1796912965.762,
+            "691.6363636363636"
+          ],
+          [
+            1796912970.762,
+            "698.1818181818181"
+          ],
+          [
+            1796912975.762,
+            "706.9090909090909"
+          ],
+          [
+            1796912980.762,
+            "710.1818181818181"
+          ],
+          [
+            1796912985.762,
+            "713.4545454545454"
+          ],
+          [
+            1796912990.762,
+            "702.5454545454545"
+          ],
+          [
+            1796912995.762,
+            "713.4545454545454"
+          ],
+          [
+            1796913000.762,
+            "715.6363636363636"
+          ]
+        ]
+      }
+    ]
+  }
+}

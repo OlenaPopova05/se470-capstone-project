@@ -1,0 +1,7 @@
+{"timestamp": "2026-12-10T14:04:02.818834+00:00", "event": "http_request", "trace_id": "8d7582eb255e4910a35fa79762035cfa", "component": "coordinator", "operation": "CREATE", "status": 201, "shard_id": "shard-2", "replica_id": "", "duration_seconds": 0.024862}
+{"timestamp": "2026-12-10T14:04:06.795326+00:00", "event": "read_fanout", "trace_id": "f84c7cbc90f84341be330b7a04332fde", "shard_id": "shard-2"}
+{"timestamp": "2026-12-10T14:04:06.799760+00:00", "event": "http_request", "trace_id": "f84c7cbc90f84341be330b7a04332fde", "component": "coordinator", "operation": "EXISTS", "status": 200, "shard_id": "shard-2", "replica_id": "", "duration_seconds": 0.004881}
+{"timestamp": "2026-12-10T14:04:06.920496+00:00", "event": "read_fanout", "trace_id": "134f1e84e54e46bc868b7237fbd9b370", "shard_id": "shard-2"}
+{"timestamp": "2026-12-10T14:04:06.922383+00:00", "event": "read_fanout", "trace_id": "7617b392de8d44ca921c960fee85e8e2", "shard_id": "shard-1"}
+{"timestamp": "2026-12-10T14:04:06.926427+00:00", "event": "http_request", "trace_id": "134f1e84e54e46bc868b7237fbd9b370", "component": "coordinator", "operation": "READ", "status": 200, "shard_id": "shard-2", "replica_id": "", "duration_seconds": 0.006294}
+{"timestamp": "2026-12-10T14:04:06.928371+00:00", "event": "http_request", "trace_id": "7617b392de8d44ca921c960fee85e8e2", "component": "coordinator", "operation": "READ", "status": 200, "shard_id": "shard-1", "replica_id": "", "duration_seconds": 0.007068}

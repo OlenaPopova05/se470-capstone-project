@@ -32,6 +32,12 @@ The template adds one `t3.small`, 12 GiB of gp2 and one public IPv4. This yields
 
 The dashboard and rules refer to the metric names in `rules.yml` and `grafana/dashboards/store.json`. Request series use bounded `operation` and `outcome` labels. Discovery supplies `component` and replica identity labels. The Coordinator supplies `shard_id` for routed operations. The latency rule becomes active when calibration publishes per-operation threshold and sample-count series. Its one-minute rate window is an initial expression to revisit with the instrumented workload. Verify firing and resolved notifications at the configured receiver after instrumentation. Before instrumentation, node-down notifications can exercise the delivery path.
 
+The 5xx panel divides the error request rate by the total request rate over the same minute. It shows 0% when requests were observed and none were 5xx. An idle group has a gap. The axis uses a fraction from 0 to 1 and displays it as 0–100%.
+
+**Coordinator latency** shows successful READ and CREATE p50, p95 and p99 by shard, in milliseconds. Each READ/CREATE pair uses the same soft axis maximum so spikes can extend the scale. The p99 panels plot the calibrated server threshold from Prometheus whenever a threshold sample exists. The general latency panel includes Coordinator and replica operations across all recorded outcomes. Replication lag shows the 10-second condition used by its alert. Alert evaluation still uses the configured request, duration and backlog conditions.
+
+**Coordinator throughput** groups the Coordinator's request rate by shard and operation. **Replica throughput** groups replica request rates by replica and operation. Both include all outcomes and use the same colors and line styles for the same operation. Their legends identify the shard or replica.
+
 ## Section 3 verification in one deployment
 
 Use `METRICS_HOST=0.0.0.0` in the isolated development environment so Docker can scrape the metrics listeners. For the AWS deployment, the startup scripts set the metrics host and port. The application API and the metrics listener use different ports. The response header `X-Trace-ID` links Coordinator and replica JSON logs. Find the leader's `kafka_published` event with that trace ID, then use its `event_id` to find the follower's `kafka_apply` event and checkpoint position. Look for `repair_delivery` and `repair_applied` when a repair occurs.
@@ -55,5 +61,7 @@ Run `python3 infra/monitoring/calibrate-latency.py --output /tmp/latency-thresho
 - Stop replica host C during the active session and record when the fault was injected, Prometheus marked the target down, quorum became unavailable and Slack received the notification. Verify strict reads return 503 and CREATE can succeed while both leaders and Kafka are reachable. Restart C and check follower catch-up, restored strict reads and the resolved notification before tearing down the stack.
 - To exercise replication lag independently, create `/run/kvstore-pause-shard-1-follower-2` on host C, write to shard 1, then watch backlog and the age of the oldest unapplied event. The marker pauses continuous application while the metrics listener stays alive. Leave it in place until the lag rule fires, then remove it and verify backlog and lag return to zero and Slack receives the resolution.
 - Save the notification times for node loss, high server p99 and follower lag in `#capstone-alerts`. All three exercises run against the current deployment.
+
+Use one absolute range for the related Grafana panels in each exercise. Start before injection and include the confirmed recovery. Archive the Prometheus range responses and the UTC event timestamps. The session's dashboard export can carry those timestamps as annotations so the version used in the report remains reproducible.
 
 Run the deterministic rule checks locally with `promtool test rules infra/monitoring/rules.test.yml`. They exercise firing and recovery, including an unavailable lag sample and a sparse high-p99 series.

@@ -1,0 +1,37 @@
+{
+  "groups": [
+    {
+      "name": "latency_calibration",
+      "rules": [
+        {
+          "record": "kvstore_latency_alert_threshold_seconds",
+          "expr": "vector(0.158)",
+          "labels": {
+            "operation": "READ"
+          }
+        },
+        {
+          "record": "kvstore_latency_alert_min_requests",
+          "expr": "vector(100)",
+          "labels": {
+            "operation": "READ"
+          }
+        },
+        {
+          "record": "kvstore_latency_alert_threshold_seconds",
+          "expr": "vector(0.109)",
+          "labels": {
+            "operation": "CREATE"
+          }
+        },
+        {
+          "record": "kvstore_latency_alert_min_requests",
+          "expr": "vector(100)",
+          "labels": {
+            "operation": "CREATE"
+          }
+        }
+      ]
+    }
+  ]
+}

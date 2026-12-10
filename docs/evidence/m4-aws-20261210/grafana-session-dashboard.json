@@ -1,0 +1,2334 @@
+{
+  "uid": "capstone-store",
+  "title": "Capstone store",
+  "schemaVersion": 40,
+  "refresh": "5s",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "#00D3FF",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      },
+      {
+        "name": "Host C",
+        "enable": true,
+        "iconColor": "#FF9830",
+        "hide": false,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "store-prometheus"
+        },
+        "target": {
+          "expr": "label_replace(vector(1796914968452) and (vector(${__from}) <= 1796914968452) and (vector(${__to}) >= 1796914968452), \"event\", \"Host C stop requested\", \"__name__\", \".*\")\n or label_replace(vector(1796914990408) and (vector(${__from}) <= 1796914990408) and (vector(${__to}) >= 1796914990408), \"event\", \"Node-down and quorum alerts firing\", \"__name__\", \".*\")\n or label_replace(vector(1796914999256) and (vector(${__from}) <= 1796914999256) and (vector(${__to}) >= 1796914999256), \"event\", \"Host C stopped\", \"__name__\", \".*\")\n or label_replace(vector(1796915228816) and (vector(${__from}) <= 1796915228816) and (vector(${__to}) >= 1796915228816), \"event\", \"Host C restart requested\", \"__name__\", \".*\")\n or label_replace(vector(1796915239109) and (vector(${__from}) <= 1796915239109) and (vector(${__to}) >= 1796915239109), \"event\", \"Host C restarted\", \"__name__\", \".*\")\n or label_replace(vector(1796915261027) and (vector(${__from}) <= 1796915261027) and (vector(${__to}) >= 1796915261027), \"event\", \"Strict reads and read quorum restored\", \"__name__\", \".*\")\n or label_replace(vector(1796915265107) and (vector(${__from}) <= 1796915265107) and (vector(${__to}) >= 1796915265107), \"event\", \"Host C followers caught up\", \"__name__\", \".*\")\n or label_replace(vector(1796915265347) and (vector(${__from}) <= 1796915265347) and (vector(${__to}) >= 1796915265347), \"event\", \"Node-down and quorum alerts resolved\", \"__name__\", \".*\")",
+          "refId": "Anno",
+          "interval": "15s",
+          "range": true,
+          "instant": false
+        },
+        "useValueForTime": true,
+        "titleFormat": "{{event}}"
+      },
+      {
+        "name": "Follower lag",
+        "enable": true,
+        "iconColor": "#73BFF6",
+        "hide": false,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "store-prometheus"
+        },
+        "target": {
+          "expr": "label_replace(vector(1796915491326) and (vector(${__from}) <= 1796915491326) and (vector(${__to}) >= 1796915491326), \"event\", \"Follower paused\", \"__name__\", \".*\")\n or label_replace(vector(1796915522996) and (vector(${__from}) <= 1796915522996) and (vector(${__to}) >= 1796915522996), \"event\", \"Replication lag alert firing\", \"__name__\", \".*\")\n or label_replace(vector(1796915603462) and (vector(${__from}) <= 1796915603462) and (vector(${__to}) >= 1796915603462), \"event\", \"Follower resumed\", \"__name__\", \".*\")\n or label_replace(vector(1796915614981) and (vector(${__from}) <= 1796915614981) and (vector(${__to}) >= 1796915614981), \"event\", \"Follower caught up and lag alert resolved\", \"__name__\", \".*\")",
+          "refId": "Anno",
+          "interval": "15s",
+          "range": true,
+          "instant": false
+        },
+        "useValueForTime": true,
+        "titleFormat": "{{event}}"
+      },
+      {
+        "name": "High p99",
+        "enable": true,
+        "iconColor": "#F2495C",
+        "hide": false,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "store-prometheus"
+        },
+        "target": {
+          "expr": "label_replace(vector(1796915905371) and (vector(${__from}) <= 1796915905371) and (vector(${__to}) >= 1796915905371), \"event\", \"High-load experiment started\", \"__name__\", \".*\")\n or label_replace(vector(1796916026837) and (vector(${__from}) <= 1796916026837) and (vector(${__to}) >= 1796916026837), \"event\", \"High p99 alert firing\", \"__name__\", \".*\")\n or label_replace(vector(1796916179110) and (vector(${__from}) <= 1796916179110) and (vector(${__to}) >= 1796916179110), \"event\", \"High-load experiment finished\", \"__name__\", \".*\")\n or label_replace(vector(1796916180102) and (vector(${__from}) <= 1796916180102) and (vector(${__to}) >= 1796916180102), \"event\", \"Healthy read latency restored and alert resolved\", \"__name__\", \".*\")",
+          "refId": "Anno",
+          "interval": "15s",
+          "range": true,
+          "instant": false
+        },
+        "useValueForTime": true,
+        "titleFormat": "{{event}}"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 10,
+      "title": "Cluster health",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 1,
+      "title": "Target health",
+      "description": "1 means up, 0 means down. Gaps indicate missing scrape or probe observations.",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"kvstore\",component=\"coordinator\"}",
+          "legendFormat": "Coordinator",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(label_replace(up{job=\"kvstore\",component=\"replica\"}, \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "probe_success{job=\"kafka\"}",
+          "legendFormat": "Kafka",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 1,
+                "color": "green"
+              }
+            ]
+          },
+          "custom": {
+            "spanNulls": false,
+            "lineWidth": 0,
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Read quorum and leader readiness",
+      "description": "1 means available or ready. 0 means unavailable. Missing observations remain gaps.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(kvstore_read_quorum_available, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Read quorum",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(label_replace(kvstore_leader_ready, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Leader ready",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Leader ready$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Ready and expected replicas",
+      "description": "The configured replica count is dashed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(kvstore_ready_replicas, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Ready",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(label_replace(kvstore_expected_replicas, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Expected",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "lineInterpolation": "stepAfter"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Expected$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "Performance",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 3,
+      "title": "Coordinator throughput",
+      "description": "Requests per second for each shard and operation at the Coordinator. Includes all outcomes over one minute.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(sum by (shard_id, operation) (rate(kvstore_requests_total{component=\"coordinator\"}[1m])), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — {{operation}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — READ$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — CREATE$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — EXISTS$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — DELETE$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4,
+                    2,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — REPAIR$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    4,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Replica throughput",
+      "description": "Requests per second per replica and operation. Includes all outcomes over one minute.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(sum by (replica_id, operation) (rate(kvstore_requests_total{component=\"replica\"}[1m])), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}} — {{operation}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — READ$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — CREATE$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — EXISTS$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — DELETE$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    4,
+                    2,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/ — REPAIR$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B877D9"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    4,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Server error rate (5xx)",
+      "description": "5xx responses divided by all recorded requests over one minute. Groups without requests have gaps.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(label_replace(label_replace((\n  sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total{outcome=\"error\"}[1m]))\n  or 0 * sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m]))\n) / (\n  sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m])) > 0\n), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}} — {{operation}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B5DEFF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFCB7D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E07A1F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "title": "Coordinator latency",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 22,
+      "title": "READ p50",
+      "description": "Successful Coordinator requests per shard in a one-minute window. Idle windows have gaps.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(1000 * (histogram_quantile(0.5, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"READ\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 50
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "CREATE p50",
+      "description": "Successful Coordinator requests per shard in a one-minute window. Idle windows have gaps.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(1000 * (histogram_quantile(0.5, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"CREATE\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 50
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "title": "READ p95",
+      "description": "Successful Coordinator requests per shard in a one-minute window. Idle windows have gaps.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(1000 * (histogram_quantile(0.95, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"READ\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 100
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "title": "CREATE p95",
+      "description": "Successful Coordinator requests per shard in a one-minute window. Idle windows have gaps.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(1000 * (histogram_quantile(0.95, sum by (le, shard_id) (rate(kvstore_request_duration_seconds_bucket{component=\"coordinator\",outcome=\"success\",shard_id!=\"\",operation=\"CREATE\"}[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 100
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "title": "READ p99",
+      "description": "Successful Coordinator requests per shard in a one-minute window. Idle windows have gaps. The dashed line shows the calibrated server-side alert threshold when available. The alert also requires its configured request count and duration.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(1000 * (kvstore:coordinator_p99_seconds{operation=\"READ\"} >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * kvstore_latency_alert_threshold_seconds{operation=\"READ\"}",
+          "legendFormat": "Server alert threshold",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 150
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server alert threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "title": "CREATE p99",
+      "description": "Successful Coordinator requests per shard in a one-minute window. Idle windows have gaps. The dashed line shows the calibrated server-side alert threshold when available. The alert also requires its configured request count and duration.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 46,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(1000 * (kvstore:coordinator_p99_seconds{operation=\"CREATE\"} >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * kvstore_latency_alert_threshold_seconds{operation=\"CREATE\"}",
+          "legendFormat": "Server alert threshold",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 150
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server alert threshold"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2495C"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Request latency by component and operation",
+      "description": "Coordinator and replicas across all recorded operations and outcomes. Use the legend to isolate a series.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(label_replace(label_replace(1000 * (histogram_quantile(0.5, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}} — {{operation}} — p50",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(label_replace(label_replace(label_replace(1000 * (histogram_quantile(0.95, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}} — {{operation}} — p95",
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "label_replace(label_replace(label_replace(label_replace(1000 * (histogram_quantile(0.99, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m]))) >= 0), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\"), \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}} — {{operation}} — p99",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B5DEFF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFCB7D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E07A1F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 30,
+      "title": "Replication",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 60,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 6,
+      "title": "Replication lag",
+      "description": "Age of the oldest unapplied event in seconds. The 10 s line is the lag condition used by the alert. Firing also requires positive backlog and the configured duration.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(kvstore_replication_lag_seconds, \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: s",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "transparent"
+              },
+              {
+                "value": 10,
+                "color": "red"
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never",
+            "axisSoftMax": 12,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B5DEFF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFCB7D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E07A1F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Replication backlog",
+      "description": "Unapplied events per follower. Missing samples indicate an unavailable measurement.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 61,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(kvstore_replication_backlog_events, \"series\", \"Shard $1 — Leader\", \"replica_id\", \"shard-([0-9]+)-leader\"), \"series\", \"Shard $1 — Follower $2\", \"replica_id\", \"shard-([0-9]+)-follower-([0-9]+)\")",
+          "legendFormat": "{{series}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: events",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B5DEFF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274D9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Leader(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFCB7D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2 — Follower 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E07A1F"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 40,
+      "title": "Shard distribution",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 8,
+      "title": "Keys and tombstones by shard",
+      "description": "Logical key and tombstone counts as reported by the shard leaders. Tombstones are dashed.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(kvstore_active_keys, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Active keys",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(label_replace(kvstore_tombstones, \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Tombstones",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Tombstones$/"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Coordinator traffic by shard",
+      "description": "One-minute Coordinator request rate by shard, across operations and outcomes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 69,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(label_replace(sum by (shard_id) (rate(kvstore_requests_total{component=\"coordinator\",shard_id!=\"\"}[1m])), \"series\", \"Coordinator\", \"shard_id\", \"^$\"), \"series\", \"Shard $1\", \"shard_id\", \"shard-([0-9]+)\")",
+          "legendFormat": "{{series}} — Requests",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 1(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BFF6"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Shard 2(?:$| — )/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 50,
+      "title": "Read repair",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 76,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 9,
+      "title": "Read repair outcomes",
+      "description": "Repairs per second by outcome, over a one-minute window.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 77,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(kvstore_repair_total[1m])",
+          "legendFormat": "{{result}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Read repair queue",
+      "description": "Number of pending repairs.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 77,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kvstore_repair_queue_depth",
+          "legendFormat": "Coordinator — Queued repairs",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}
