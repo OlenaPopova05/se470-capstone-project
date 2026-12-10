@@ -1,0 +1,5 @@
+[mcp_servers.capstone_kvstore]
+command = "./.venv/bin/python"
+args = ["-m", "kvstore.mcp_server", "--profile", "config/mcp-profile.codex.local.json"]
+enabled_tools = ["exists", "create", "read"]
+disabled_tools = ["delete"]

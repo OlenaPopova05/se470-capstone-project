@@ -44,9 +44,9 @@ def route_to_shard(shard_id: str) -> None:
         trace.shard_id = shard_id
 
 
-def configure_logging() -> None:
+def configure_logging(stream=None) -> None:
     if not LOGGER.handlers:
-        LOGGER.addHandler(logging.StreamHandler(sys.stdout))
+        LOGGER.addHandler(logging.StreamHandler(stream if stream is not None else sys.stdout))
         LOGGER.setLevel(logging.INFO)
         LOGGER.propagate = False
 

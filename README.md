@@ -1,5 +1,7 @@
 # SE470 Cloud Architectures Capstone
 
+The [Milestone 4 MCP guide](docs/mcp-access.md) covers the local client, table grants and the post-deployment demo.
+
 A small key-value store built in stages for the Cloud Architectures capstone. Milestone 1 established AWS network and IAM templates. Milestone 2 is in progress.
 
 ## Current Milestone 2 status

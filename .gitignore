@@ -1,4 +1,5 @@
 .venv/
+config/mcp-profile.codex.local.json
 .DS_Store
 __pycache__/
 *.pyc

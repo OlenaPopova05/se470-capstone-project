@@ -27,9 +27,10 @@
 
 ## 4. MCP access
 
-- [ ] Publish the four tool schemas, structured outcomes, payload limit and operator-owned per-table policy. Reuse Coordinator REST semantics and implement fail-closed checks before dispatch.
-- [ ] Propagate a valid trace ID from each dispatched MCP call to the Coordinator and correlate its outcome with the existing REST trace.
-- [ ] Configure and verify table/key-specific DELETE confirmation in the selected MCP client. Test forbidden access without upstream calls, ambiguous HEAD 404, active null, duplicate CREATE, uncertain writes and untrusted instructions in stored values.
+- [x] Publish the four tool schemas, structured outcomes, payload limit and operator-owned per-table policy. Reuse Coordinator REST semantics and implement fail-closed checks before dispatch.
+- [x] Propagate a valid trace ID from each dispatched MCP call to the Coordinator and correlate its outcome with the existing REST trace.
+- [x] Verify table/key-specific DELETE confirmation in the bundled MCP client. Test forbidden access without upstream calls, ambiguous HEAD 404, active null, duplicate CREATE, uncertain writes and untrusted instructions in stored values. See the [local transcript](../../docs/evidence/m4-mcp-local-20261210.md).
+- [x] Verify native Codex stdio discovery, EXISTS, CREATE, READ, per-table denial and trace correlation with its dedicated profile. Confirm DELETE is filtered in Codex and denied by the server for that profile. See the [Codex transcript](../../docs/evidence/m4-codex-mcp-local-20261210.md).
 - [ ] After deployment, register at least two demo tables through the Coordinator and seed the required test data. Demonstrate all four tools with a real client using different grants on those tables. Retain a redacted transcript.
 
 ## 5. Hand-in

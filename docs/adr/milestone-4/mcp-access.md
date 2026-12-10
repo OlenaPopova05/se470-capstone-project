@@ -29,3 +29,5 @@ Treat stored text as untrusted data. It cannot grant a permission, change the ta
 ## Consequences
 
 The policy applies to every key in a granted table. The OS user and trusted local launcher establish the client profile. A client used for DELETE must support human confirmation for that invocation. The existing direct REST access from allowed CIDRs has its own trust boundary. The same profile can grant read-only access to a second table during the demo.
+
+The [M4 demonstration](../../mcp-access.md#codex-agent-demonstration) uses a dedicated Codex profile with EXISTS, CREATE and READ on `CodexDemo` and READ on `Catalog`. Codex filters DELETE from its tool list, and the adapter's Codex profile grants DELETE on zero tables. The bundled interactive client handles DELETE with its table-and-key confirmation prompt.
