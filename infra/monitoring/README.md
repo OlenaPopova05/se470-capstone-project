@@ -52,7 +52,7 @@ The scaling dashboard plots serving shards, ready serving replicas, reachable lo
 
 ## AWS Academy
 
-Dispatch **Deploy Milestone 3 to AWS Academy** with `enable_m4_monitoring`, an existing `monitoring_key_name` in `us-east-1`, and the operator's IPv4 CIDR. Set the repository secret `M4_RECEIVER_URL` to the Slack Incoming Webhook URL authorized for `#capstone-alerts`. Use the existing temporary Academy credentials and M3 repair-token secret. CI copies the monitoring images and configuration through the existing private artifact bucket. The monitoring host uses the existing `myS3Role` instance profile to read those objects.
+Dispatch **Deploy replicated store to AWS Academy** with `enable_m4_monitoring`, an existing `monitoring_key_name` in `us-east-1`, and the operator's IPv4 CIDR. Set the repository secret `M4_RECEIVER_URL` to the Slack Incoming Webhook URL authorized for `#capstone-alerts`. Use the existing temporary Academy credentials and M3 repair-token secret. CI copies the monitoring images and configuration through the existing private artifact bucket. The monitoring host uses the existing `myS3Role` instance profile to read those objects.
 
 Once the stack deploys, use its `MonitoringPublicIp` output for an SSH tunnel:
 

@@ -1,4 +1,4 @@
-name: Deploy Milestone 3 to AWS Academy
+name: Deploy replicated store to AWS Academy
 
 on:
   workflow_dispatch:
@@ -51,6 +51,10 @@ on:
         required: false
         default: false
         type: boolean
+      enable_m5:
+        description: Prepare host D and the third shard for the M5 session
+        default: false
+        type: boolean
       monitoring_key_name:
         description: Existing us-east-1 EC2 key pair for SSH to the monitoring host
         required: false
@@ -77,11 +81,20 @@ jobs:
           python-version: '3.11'
 
       - name: Check shell and CloudFormation templates
+        env:
+          ENABLE_M5: ${{ inputs.enable_m5 }}
+          ENABLE_MONITORING: ${{ inputs.enable_m4_monitoring }}
+          READ_QUORUM: ${{ inputs.read_quorum }}
         run: |
           set -euo pipefail
-          bash -n infra/application/bootstrap.sh infra/application/refresh.sh infra/application/build_artifact.sh infra/application/m3-*.sh
+          if [[ "$ENABLE_M5" == true && ( "$ENABLE_MONITORING" != true || "$READ_QUORUM" != 3 ) ]]; then
+            echo 'M5 needs monitoring and R=3' >&2
+            exit 2
+          fi
+          for script in infra/application/*.sh; do bash -n "$script"; done
           python -m pip install cfn-lint
           cfn-lint infra/network/network.yaml infra/artifacts/artifacts.yaml infra/application/application-m3.yaml
+          python -m unittest discover -s tests -p test_m5_delivery.py
 
       - name: Build Linux Python 3.11 application archive
         run: bash infra/application/build_artifact.sh dist/kvstore-m3.tar.gz
@@ -129,8 +142,10 @@ jobs:
             --no-fail-on-empty-changeset
 
       - name: Upload application, Kafka, and repair token to S3
+        id: release
         env:
           REPAIR_SHARED_TOKEN: ${{ secrets.M3_REPAIR_TOKEN }}
+          ENABLE_M5: ${{ inputs.enable_m5 }}
         run: |
           set -euo pipefail
           if [[ ! "$REPAIR_SHARED_TOKEN" =~ ^[0-9a-f]{64}$ ]]; then
@@ -144,12 +159,19 @@ jobs:
             echo 'Artifact bucket export was not found' >&2
             exit 1
           fi
-          aws s3 cp dist/kvstore-m3.tar.gz "s3://$bucket/releases/m3-current.tar.gz"
+          app_key=releases/m3-current.tar.gz
+          token_key=releases/m3-repair-token
+          if [[ "$ENABLE_M5" == true ]]; then
+            release="releases/m5/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            app_key="$release/application.tar.gz"
+            token_key="$release/repair-token"
+          fi
+          aws s3 cp dist/kvstore-m3.tar.gz "s3://$bucket/$app_key"
           aws s3 cp dist/kafka_2.13-4.3.2.tgz "s3://$bucket/releases/kafka_2.13-4.3.2.tgz"
           umask 077
           printf '%s' "$REPAIR_SHARED_TOKEN" > "$RUNNER_TEMP/m3-repair-token"
-          aws s3 cp "$RUNNER_TEMP/m3-repair-token" "s3://$bucket/releases/m3-repair-token" --sse AES256
-          echo "M3 application, verified Kafka, and private repair token uploaded to S3"
+          aws s3 cp "$RUNNER_TEMP/m3-repair-token" "s3://$bucket/$token_key" --sse AES256
+          printf 'app_key=%s\ntoken_key=%s\n' "$app_key" "$token_key" >> "$GITHUB_OUTPUT"
 
       - name: Package and upload M4 monitoring
         if: inputs.enable_m4_monitoring
@@ -197,7 +219,10 @@ jobs:
           ROOT_DEVICE_NAME: ${{ inputs.root_device_name }}
           READ_QUORUM: ${{ inputs.read_quorum }}
           ENABLE_MONITORING: ${{ inputs.enable_m4_monitoring }}
+          ENABLE_M5: ${{ inputs.enable_m5 }}
           MONITORING_KEY_NAME: ${{ inputs.monitoring_key_name }}
+          APP_KEY: ${{ steps.release.outputs.app_key }}
+          TOKEN_KEY: ${{ steps.release.outputs.token_key }}
         run: |
           set -euo pipefail
           aws cloudformation deploy \
@@ -212,11 +237,12 @@ jobs:
               "BrokerInstanceType=$BROKER_INSTANCE_TYPE" \
               "RootDeviceName=$ROOT_DEVICE_NAME" \
               'InstanceProfileName=myS3Role' \
-              'ArtifactKey=releases/m3-current.tar.gz' \
+              "ArtifactKey=$APP_KEY" \
               'KafkaArtifactKey=releases/kafka_2.13-4.3.2.tgz' \
               "ReadQuorum=$READ_QUORUM" \
-              'RepairTokenKey=releases/m3-repair-token' \
+              "RepairTokenKey=$TOKEN_KEY" \
               "MonitoringEnabled=$ENABLE_MONITORING" \
+              "EnableM5=$ENABLE_M5" \
               "MonitoringKeyName=$MONITORING_KEY_NAME" \
               "MonitoringArtifactKey=releases/m4/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/monitoring.tar.gz" \
               "MonitoringReceiverKey=releases/m4/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/receiver-url" \
@@ -239,7 +265,10 @@ jobs:
               --output text)
             if [[ "$public_ip" != None ]] && \
                curl -fsS --max-time 3 "http://$public_ip:8080/health" >/dev/null && \
-               curl -fsS --max-time 3 "http://$public_ip:8080/ready" >/dev/null; then
+               curl -fsS --max-time 3 "http://$public_ip:8080/ready" >/dev/null && \
+               curl -fsS --max-time 3 "http://$public_ip:8080/version" |
+                 jq -e --arg revision "${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+                   '.revision == $revision' >/dev/null; then
               echo "url=http://$public_ip:8080" >> "$GITHUB_OUTPUT"
               echo "Coordinator URL: http://$public_ip:8080" >> "$GITHUB_STEP_SUMMARY"
               exit 0

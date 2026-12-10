@@ -14,7 +14,11 @@ for attempt in $(seq 1 60); do
   sleep 2
 done
 
-for shard in shard-1 shard-2; do
+shards=(shard-1 shard-2)
+if [[ "${ENABLE_M5:-false}" == true ]]; then
+  shards+=(shard-3)
+fi
+for shard in "${shards[@]}"; do
   /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 \
     --create --if-not-exists --topic "$shard.events" --partitions 1 \
     --replication-factor 1 --config min.insync.replicas=1 \

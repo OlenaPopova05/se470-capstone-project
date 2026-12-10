@@ -20,9 +20,9 @@
 
 ## 4. Prepare delivery and the benchmark offline
 
-- [ ] Prepare and check the CloudFormation templates, private network rules, bootstrap scripts, monitoring targets and CI workflow in the repository. Cover all three replica sets and the executor's start/stop calls for D.
-- [ ] Prepare the M2 HTTP/1.1 baseline workload, the fixed two-shard M5 control and the autoscaling workload. Rehearse the load phases and evidence capture locally, including settled shard sizes, tombstones, traffic shares and transition timestamps.
-- [ ] Prepare the README startup and verification instructions, changes since M4, demo and walkthroughs. Record the AI design critique and reasoned responses to two or three points.
+- [x] Prepare and check the CloudFormation templates, private network rules, bootstrap scripts, monitoring targets and CI workflow in the repository. Cover all three replica sets and the executor's start/stop calls for D.
+- [x] Prepare the M2 HTTP/1.1 baseline workload, the fixed two-shard M5 control and the autoscaling workload. Rehearse the load phases and evidence capture locally, including settled shard sizes, tombstones, traffic shares and transition timestamps. See the [offline rehearsal evidence](../../docs/evidence/m5-offline-delivery-rehearsal.md).
+- [x] Prepare the README startup and verification instructions, changes since M4, demo and walkthroughs. Record the [AI design critique and responses](../../docs/evidence/m5-design-review.md).
 
 ## 5. Run the final AWS Academy session
 

@@ -2,6 +2,7 @@
 
 import asyncio
 import hmac
+import ipaddress
 import os
 from contextlib import asynccontextmanager, suppress
 from typing import Any
@@ -99,7 +100,8 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
         for shard in service.topology.shards:
             for operation in ("READ", "CREATE"):
                 metrics.duration.labels(shard, operation, "success")
-    revision = os.getenv("ARTIFACT_REVISION", "local")
+    network = os.getenv("REBALANCE_CONTROL_NETWORK")
+    control_network = ipaddress.IPv4Network(network) if network else None
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -159,7 +161,12 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
 
     def require_rebalancer(request: Request, token: str | None):
         peer = request.client.host if request.client else ""
-        if (service.rebalancer is None or not service.topology.allows_registration(peer)
+        trusted_control_peer = False
+        if peer and control_network is not None:
+            with suppress(ValueError):
+                trusted_control_peer = ipaddress.IPv4Address(peer) in control_network
+        if (service.rebalancer is None
+                or not (trusted_control_peer or service.topology.allows_registration(peer))
                 or not service.repair_token or not token
                 or not hmac.compare_digest(service.repair_token, token)):
             raise APIError(403, "forbidden", "Private Coordinator control access required")
@@ -203,7 +210,7 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
 
     @app.get("/version")
     def version() -> dict[str, str]:
-        return {"revision": revision}
+        return {"revision": metrics.revision}
 
     @app.get("/ready")
     def ready() -> dict[str, str]:

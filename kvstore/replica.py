@@ -111,7 +111,6 @@ def create_replica_app(
                 if role == "follower" and event_log else None)
     service = ReplicaService(store, writer, follower)
     transfer = ReplicaTransfer(shard_id, service, writer, event_log, repair_token)
-    revision = os.getenv("ARTIFACT_REVISION", "local")
     configure_logging()
     metrics = RequestMetrics()
     samples = ReplicaMetrics(service, role, event_log) if event_log is not None else None
@@ -245,7 +244,7 @@ def create_replica_app(
 
     @app.get("/version")
     def version() -> dict[str, str]:
-        return {"revision": revision}
+        return {"revision": metrics.revision}
 
     @app.get("/ready")
     def ready(response: Response) -> dict[str, str]:

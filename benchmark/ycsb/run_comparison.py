@@ -80,11 +80,11 @@ def parse_ycsb(path):
     return metrics
 
 
-def run_ycsb(classpath, mode, workload, url, table, path, overrides=()):
+def run_ycsb(classpath, mode, workload, url, table, path, overrides=(), *, threads=THREADS):
     args = ["java", "-cp", classpath, "site.ycsb.Client", mode,
             "-db", "edu.capstone.ycsb.KvstoreDB", "-P", str(workload),
             "-p", f"kvstore.url={url}", "-p", f"table={table}",
-            "-threads", str(THREADS), *overrides]
+            "-threads", str(threads), *overrides]
     print(f"{utc_now()}  {path.name}: starting", flush=True)
     with path.open("w") as output:
         result = subprocess.run(args, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)

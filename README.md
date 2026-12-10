@@ -2,12 +2,20 @@
 
 A small key-value store built in stages for the Cloud Architectures capstone.
 
+## Milestone 5
+
+M5 adds p99-driven scaling between two and three logical shards. The Coordinator moves only changed-owner keys and keeps the old quorum serving reads during transfer. The ops agent correlates alerts with metrics and proposes actions through its read-only CLI. Each Coordinator and replica exposes its deployed build revision.
+
+- Start the local Kafka broker, monitoring stack, Coordinator and replica controller with the [local scaling guide](infra/monitoring/README.md#local-milestone-5-scaling). Verify the full cycle, pinned threshold rules and monitoring output with the local integration tests.
+- Use the same YCSB binding to repeat the M2 baseline and compare fixed and autoscaling runs. The [M5 benchmark guide](benchmark/ycsb/README.md#milestone-5-benchmark) gives the workload, timeline format and rehearsal command.
+- Use the [delivery and defense runbook](docs/milestone-5-runbook.md) for the final AWS Academy session. It covers the scoped host D executor, boot verification, the demo sequence and evidence before teardown. The [AI design critique](docs/evidence/m5-design-review.md) records three decisions to discuss at the defense.
+
 ## Milestone 4
 
 M4 adds deterministic last-write-wins conflict resolution, metrics and trace-linked logs, a monitoring stack with Slack notifications, and local MCP access with per-table permissions. The Coordinator still routes records to the owning shard. SQLite retains state and checkpoints across process restarts, and followers catch up from Kafka within the deployment. Each Academy session starts with empty databases and Kafka logs. See the [M4 design](openspec/operate-replicated-store/design.md) and [architectural decisions](docs/adr/README.md).
 
 - **Local startup and verification** — Follow the [replicated cluster setup](config/README.md) with fresh replica databases and Kafka storage for M4. Start the monitoring stack and verify requests, quorum, lag and traces with the [monitoring guide](infra/monitoring/README.md). The [MCP guide](docs/mcp-access.md) covers the operator-owned profiles, bundled client and Codex agent.
-- **AWS Academy** — Run the existing `Deploy Milestone 3 to AWS Academy` workflow with M4 monitoring enabled and the configured Academy credentials, EC2 key pair and Slack secret. Use the SSH tunnel and verification steps in the [monitoring guide](infra/monitoring/README.md#aws-academy). Keep private keys and webhook URLs in operator-controlled storage.
+- **AWS Academy** — Run the `Deploy replicated store to AWS Academy` workflow with M4 monitoring enabled and the configured Academy credentials, EC2 key pair and Slack secret. Use the SSH tunnel and verification steps in the [monitoring guide](infra/monitoring/README.md#aws-academy). Keep private keys and webhook URLs in operator-controlled storage.
 - **Recovery and teardown** — A stopped follower resumes from its persisted checkpoint when restarted. A fresh follower can rebuild from complete Kafka history retained in the current deployment. Capture benchmark, alert and MCP evidence before ending the session. After verification, delete the application stack first, then the network stack. The artifact stack can be removed when its versioned bucket is empty. See the [deployment guide](infra/application/README-m3.md) and [M4 checklist](openspec/operate-replicated-store/tasks.md).
 - **Defense** — The [AI architecture review transcript](docs/evidence/m4-design-review.md) records three findings with draft responses and code locations for the walkthrough.
 

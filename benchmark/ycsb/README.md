@@ -1,4 +1,4 @@
-# Milestone 2 and 3 YCSB benchmarks
+# YCSB benchmarks
 
 This binding runs YCSB 0.17.0 against the public Coordinator API. It uses the
 standard YCSB `CoreWorkload` generator, but maps YCSB `INSERT` to this project's
@@ -147,3 +147,33 @@ python3 benchmark/ycsb/summarize_comparison.py \
 
 Use `--milestone 3` after the M3 suite. The report treats each scenario as one
 observation. Add `--repeats 3` only if both milestones use three repeats.
+## Milestone 5 benchmark
+
+Run the three comparisons against a settled two-shard M5 deployment. Use the same client placement, binding and JVM throughout. The baseline uses the checked-in M2 workload and four threads with 1,000 creates followed by 5,000 Zipfian reads. The dynamic profile holds a read-only Zipfian fixture constant. It includes three ramp steps, a short spike, recovery, sustained pressure and a cooling window longer than the scale-in hold.
+
+```sh
+python3 benchmark/ycsb/run_m5.py --mode baseline --url "$coordinator" \
+  --prometheus "$prometheus" --output "$results/m2-workload"
+python3 benchmark/ycsb/run_m5.py --mode fixed --url "$coordinator" --table M5Compare \
+  --prometheus "$prometheus" --output "$results/m5-fixed"
+# Start the executor with the low-load budget measured on the fixed control.
+python3 benchmark/ycsb/run_m5.py --mode autoscaling --url "$coordinator" --table M5Compare --reuse-table \
+  --prometheus "$prometheus" --output "$results/m5-autoscaling"
+```
+
+Pass the same `--records` and `--profile` to both paced runs if overriding the defaults. The fixed run creates and loads the table once. The autoscaling run reuses it. Keep the executor stopped during the baseline and fixed runs. The [default load profile](m5-load-profile.json) gives initial offered rates. Use the measured throughput and p99 to judge whether the sustained phase qualified. If changing rates, repeat both paced runs with the same edited profile and a fresh comparison table. The short spike tests the effect of the moving histogram window, which can outlast the spike itself.
+
+Each output directory stores the workload, raw YCSB logs, binding and build metadata, and two UTC timelines. `phases.jsonl` records phase boundaries, offered rates, achieved throughput, outcome counts and client p99 against the M4 limits. `monitoring.jsonl` samples server p99, traffic by shard and outcome, ring generation, phase, ready replicas and reachable processes. It includes observed membership transitions, initial observed successful requests on each shard, and settled leader key and tombstone counts once per generation. The first observed request is bounded by the scrape and sampling cadence. Compare the largest shard's settled key share and traffic share separately. The metrics count keys across registered tables.
+
+For the final AWS run, pass `--aws-profile "$academy_profile" --ec2-ids ...` with the seven provisioned EC2 IDs taken from the application stack. This adds actual running EC2 counts from DescribeInstances. Capture EC2 and application scope separately from the one Coordinator, broker and six or nine replica processes.
+
+### Local rehearsal
+
+Use the [local Milestone 5 monitoring setup](../../infra/monitoring/README.md#local-milestone-5-scaling) with fresh Kafka topics. Leave the Coordinator and replica ports available for the test harness. Build the binding and classpath with the existing Maven steps. Then run:
+
+```sh
+M5_LIVE_SCALING=1 M5_REHEARSAL_DIR="$results" \
+  .venv/bin/python -m unittest discover -s tests -p test_scaling.py
+```
+
+The rehearsal uses real YCSB HTTP traffic, local Kafka, SQLite and Prometheus. It runs the exact M2 workload and shortened fixed and autoscaling phases. Recorded and controlled signals drive the two scaling transitions so the rehearsal can exercise evidence capture independently of the local machine's load capacity. The final session uses actual load measurements to drive the policy.

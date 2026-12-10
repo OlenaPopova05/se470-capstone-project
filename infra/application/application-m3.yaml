@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Milestone 3 Coordinator, six replicas on three private hosts, one private Kafka broker, and optional Milestone 4 monitoring
+Description: Replicated store with optional monitoring and Milestone 5 capacity
 
 Parameters:
   AmiId:
@@ -48,6 +48,10 @@ Parameters:
     Type: String
     Description: S3 key of the private Coordinator/follower repair token
 
+  EnableM5:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
   MonitoringEnabled:
     Type: String
     Default: 'false'
@@ -64,6 +68,13 @@ Parameters:
     Default: ''
 
 Rules:
+  ScalingInputs:
+    RuleCondition: !Equals [!Ref EnableM5, 'true']
+    Assertions:
+      - Assert: !And
+          - !Equals [!Ref MonitoringEnabled, 'true']
+          - !Equals [!Ref ReadQuorum, '3']
+        AssertDescription: Milestone 5 requires monitoring and strict read quorum.
   MonitoringInputs:
     RuleCondition: !Equals [!Ref MonitoringEnabled, 'true']
     Assertions:
@@ -74,6 +85,7 @@ Rules:
         AssertDescription: Monitoring requires an EC2 key pair, an archive and a receiver S3 object.
 
 Conditions:
+  UseM5: !Equals [!Ref EnableM5, 'true']
   UseMonitoring: !Equals [!Ref MonitoringEnabled, 'true']
 
 Resources:
@@ -145,6 +157,28 @@ Resources:
       ToPort: 8082
       SourceSecurityGroupId: !Ref CoordinatorSecurityGroup
 
+  ReplicaShardThreeIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: UseM5
+    Properties:
+      Description: Coordinator data path for shard-3
+      GroupId: !Ref ReplicaSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8083
+      ToPort: 8083
+      SourceSecurityGroupId: !Ref CoordinatorSecurityGroup
+
+  MonitoringControlIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Condition: UseM5
+    Properties:
+      Description: Operator SSH forward to the private Coordinator API
+      GroupId: !Ref CoordinatorSecurityGroup
+      IpProtocol: tcp
+      FromPort: 8080
+      ToPort: 8080
+      SourceSecurityGroupId: !Ref MonitoringSecurityGroup
+
   BrokerClientIngress:
     Type: AWS::EC2::SecurityGroupIngress
     Properties:
@@ -184,11 +218,12 @@ Resources:
             - |
               #!/bin/bash
               set -euo pipefail
-              # M3 artifact revision ${ArtifactRevision}
               export AWS_DEFAULT_REGION=${AWS::Region}
               cat > /etc/kvstore-m3-deploy.env <<'ENV'
               ARTIFACT_BUCKET=${ArtifactBucketName}
               ARTIFACT_KEY=${ArtifactKey}
+              ARTIFACT_REVISION=${ArtifactRevision}
+              ENABLE_M5=${EnableM5}
               AWS_DEFAULT_REGION=${AWS::Region}
               MODE=coordinator
               READ_QUORUM=${ReadQuorum}
@@ -238,11 +273,12 @@ Resources:
             - |
               #!/bin/bash
               set -euo pipefail
-              # M3 artifact revision ${ArtifactRevision}
               export AWS_DEFAULT_REGION=${AWS::Region}
               cat > /etc/kvstore-m3-deploy.env <<'ENV'
               ARTIFACT_BUCKET=${ArtifactBucketName}
               ARTIFACT_KEY=${ArtifactKey}
+              ARTIFACT_REVISION=${ArtifactRevision}
+              ENABLE_M5=${EnableM5}
               AWS_DEFAULT_REGION=${AWS::Region}
               MODE=broker
               KAFKA_ARTIFACT_KEY=${KafkaArtifactKey}
@@ -291,11 +327,12 @@ Resources:
             - |
               #!/bin/bash
               set -euo pipefail
-              # M3 artifact revision ${ArtifactRevision}
               export AWS_DEFAULT_REGION=${AWS::Region}
               cat > /etc/kvstore-m3-deploy.env <<'ENV'
               ARTIFACT_BUCKET=${ArtifactBucketName}
               ARTIFACT_KEY=${ArtifactKey}
+              ARTIFACT_REVISION=${ArtifactRevision}
+              ENABLE_M5=${EnableM5}
               AWS_DEFAULT_REGION=${AWS::Region}
               MODE=replica
               REPLICA_HOST=A
@@ -349,11 +386,12 @@ Resources:
             - |
               #!/bin/bash
               set -euo pipefail
-              # M3 artifact revision ${ArtifactRevision}
               export AWS_DEFAULT_REGION=${AWS::Region}
               cat > /etc/kvstore-m3-deploy.env <<'ENV'
               ARTIFACT_BUCKET=${ArtifactBucketName}
               ARTIFACT_KEY=${ArtifactKey}
+              ARTIFACT_REVISION=${ArtifactRevision}
+              ENABLE_M5=${EnableM5}
               AWS_DEFAULT_REGION=${AWS::Region}
               MODE=replica
               REPLICA_HOST=B
@@ -407,11 +445,12 @@ Resources:
             - |
               #!/bin/bash
               set -euo pipefail
-              # M3 artifact revision ${ArtifactRevision}
               export AWS_DEFAULT_REGION=${AWS::Region}
               cat > /etc/kvstore-m3-deploy.env <<'ENV'
               ARTIFACT_BUCKET=${ArtifactBucketName}
               ARTIFACT_KEY=${ArtifactKey}
+              ARTIFACT_REVISION=${ArtifactRevision}
+              ENABLE_M5=${EnableM5}
               AWS_DEFAULT_REGION=${AWS::Region}
               MODE=replica
               REPLICA_HOST=C
@@ -436,6 +475,66 @@ Resources:
         - Key: Component
           Value: replica
 
+
+  ReplicaHostD:
+    Type: AWS::EC2::Instance
+    Condition: UseM5
+    DependsOn: [CoordinatorReplicaIngress, ReplicaShardOneIngress, ReplicaShardThreeIngress, BrokerClientIngress]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref ReplicaInstanceType
+      IamInstanceProfile: !Ref InstanceProfileName
+      CreditSpecification:
+        CPUCredits: standard
+      MetadataOptions:
+        HttpTokens: required
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+          SubnetId: !ImportValue CapstonePrivateSubnet1Id
+          GroupSet: [!Ref ReplicaSecurityGroup]
+      BlockDeviceMappings:
+        - DeviceName: !Ref RootDeviceName
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp2
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64:
+          Fn::Sub:
+            - |
+              #!/bin/bash
+              set -euo pipefail
+              export AWS_DEFAULT_REGION=${AWS::Region}
+              cat > /etc/kvstore-m3-deploy.env <<'ENV'
+              ARTIFACT_BUCKET=${ArtifactBucketName}
+              ARTIFACT_KEY=${ArtifactKey}
+              ARTIFACT_REVISION=${ArtifactRevision}
+              ENABLE_M5=${EnableM5}
+              AWS_DEFAULT_REGION=${AWS::Region}
+              MODE=replica
+              REPLICA_HOST=D
+              COORDINATOR_URL=${CoordinatorInternalUrl}
+              KAFKA_BOOTSTRAP_SERVERS=${BrokerPrivateIp}:9092
+              REPAIR_TOKEN_KEY=${RepairTokenKey}
+              ENV
+              chmod 0600 /etc/kvstore-m3-deploy.env
+              mkdir -p /opt/kvstore
+              aws s3 cp "s3://${ArtifactBucketName}/${ArtifactKey}" /tmp/kvstore-m3.tar.gz
+              tar -xzf /tmp/kvstore-m3.tar.gz -C /opt/kvstore
+              install -m 0755 /opt/kvstore/infra/application/m3-refresh.sh /usr/local/sbin/kvstore-m3-refresh
+              install -m 0644 /opt/kvstore/infra/application/m3-refresh.service /etc/systemd/system/kvstore-m3-refresh.service
+              systemctl daemon-reload
+              systemctl enable --now kvstore-m3-refresh.service
+            - ArtifactBucketName: !ImportValue CapstoneArtifactBucketName
+              CoordinatorInternalUrl: !Sub 'http://${CoordinatorInstance.PrivateIp}:8080'
+              BrokerPrivateIp: !GetAtt BrokerInstance.PrivateIp
+      Tags:
+        - Key: Name
+          Value: capstone-m5-replica-d
+        - Key: Component
+          Value: replica
 
   MonitoringSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -467,7 +566,7 @@ Resources:
       GroupId: !Ref ReplicaSecurityGroup
       IpProtocol: tcp
       FromPort: 9181
-      ToPort: 9182
+      ToPort: !If [UseM5, 9183, 9182]
       SourceSecurityGroupId: !Ref MonitoringSecurityGroup
 
   MonitoringKafkaIngress:
@@ -553,11 +652,15 @@ Resources:
               chown 65534:65534 receiver-url
               chmod 0400 receiver-url
               umask 022
-              python3 write-targets.py targets --aws-hosts \
-                '${CoordinatorInstance.PrivateIp}' '${ReplicaHostA.PrivateIp}' \
+              set -- targets --aws-hosts '${CoordinatorInstance.PrivateIp}' '${ReplicaHostA.PrivateIp}' \
                 '${ReplicaHostB.PrivateIp}' '${ReplicaHostC.PrivateIp}' '${BrokerInstance.PrivateIp}'
+              if [[ '${EnableM5}' == true ]]; then
+                set -- "$@" --aws-extra-host '${ExtraHostIp}'
+              fi
+              python3 write-targets.py "$@"
               M4_RECEIVER_FILE=./receiver-url docker compose up -d --pull never --force-recreate
             - Bucket: !ImportValue CapstoneArtifactBucketName
+              ExtraHostIp: !If [UseM5, !GetAtt ReplicaHostD.PrivateIp, ""]
       Tags:
         - Key: Name
           Value: capstone-m4-monitoring
@@ -576,6 +679,13 @@ Outputs:
     Value: !GetAtt ReplicaHostB.PrivateIp
   ReplicaHostCPrivateIp:
     Value: !GetAtt ReplicaHostC.PrivateIp
+
+  ReplicaHostDId:
+    Condition: UseM5
+    Value: !Ref ReplicaHostD
+  ReplicaHostDPrivateIp:
+    Condition: UseM5
+    Value: !GetAtt ReplicaHostD.PrivateIp
 
   MonitoringPublicIp:
     Condition: UseMonitoring

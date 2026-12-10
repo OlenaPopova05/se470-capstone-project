@@ -5,6 +5,7 @@ After=kvstore-m3-kafka.service
 
 [Service]
 Type=oneshot
+EnvironmentFile=/etc/kvstore-m3-deploy.env
 ExecStart=/bin/bash /opt/kvstore/infra/application/m3-create-topics.sh
 TimeoutStartSec=180
 

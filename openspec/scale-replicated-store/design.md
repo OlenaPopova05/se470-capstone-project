@@ -44,3 +44,5 @@ For the defense, capture the [primary M2 baseline workload](../../benchmark/ycsb
 ## Delivery order
 
 Complete implementation, local verification and benchmark rehearsal before opening the lab. Review the templates and workflow offline. The [final Academy session](tasks.md#5-run-the-final-aws-academy-session) starts with credential, permission, quota and credit checks. It covers deployment, the fixed two-shard control, the live scaling trial, evidence export and teardown. Use the exported measurements to finish the comparison after the resources have been released.
+
+The [delivery runbook](../../docs/milestone-5-runbook.md) uses the existing workflow's M5 input and an operator-side EC2 adapter over the monitoring host's SSH forwards. The third leader runs on private host D and its followers run on A and B. The workflow pins the application artifact and repair token to the M5 release. The operator verifies the three sets before preparing the stopped-D baseline. The [benchmark runner](../../benchmark/ycsb/README.md#milestone-5-benchmark) keeps the HTTP/1.1 baseline separate from the matching fixed and autoscaling profiles.

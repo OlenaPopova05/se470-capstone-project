@@ -1,0 +1,9 @@
+[
+  {"name": "ramp-low", "target_ops_s": 15, "seconds": 90, "threads": 16},
+  {"name": "ramp-medium", "target_ops_s": 30, "seconds": 90, "threads": 32},
+  {"name": "ramp-high", "target_ops_s": 60, "seconds": 90, "threads": 64},
+  {"name": "spike", "target_ops_s": 240, "seconds": 15, "threads": 96},
+  {"name": "recover", "target_ops_s": 10, "seconds": 75, "threads": 16},
+  {"name": "sustained", "target_ops_s": 160, "seconds": 240, "threads": 96},
+  {"name": "cooling", "target_ops_s": 5, "seconds": 720, "threads": 8}
+]

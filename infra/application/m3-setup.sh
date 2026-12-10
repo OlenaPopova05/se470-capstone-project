@@ -48,6 +48,12 @@ install -d -o kvstore -g kvstore -m 0750 /var/lib/kvstore
 install -d -o root -g kvstore -m 0750 /etc/kvstore-m3
 
 if [[ "$MODE" == coordinator ]]; then
+  topology=m3-topology.example.json
+  control_network=
+  if [[ "${ENABLE_M5:-false}" == true ]]; then
+    topology=m5-topology.aws.example.json
+    control_network=10.0.1.0/24
+  fi
   install -d -o kvstore -g kvstore -m 0750 /var/lib/kvstore/coordinator
   cat > /etc/kvstore-m3/coordinator.env <<ENV
 HOST=0.0.0.0
@@ -56,7 +62,9 @@ METRICS_HOST=0.0.0.0
 METRICS_PORT=9180
 STORAGE_MODE=replicated
 COORDINATOR_DB_PATH=/var/lib/kvstore/coordinator/catalog.sqlite
-REPLICA_TOPOLOGY_FILE=/opt/kvstore/config/m3-topology.example.json
+REPLICA_TOPOLOGY_FILE=/opt/kvstore/config/$topology
+REBALANCE_CONTROL_NETWORK=$control_network
+ARTIFACT_REVISION=${ARTIFACT_REVISION:-unknown}
 READ_QUORUM=$READ_QUORUM
 REPAIR_QUEUE_CAPACITY=128
 REPAIR_SHARED_TOKEN=$REPAIR_SHARED_TOKEN
@@ -73,19 +81,22 @@ elif [[ "$MODE" == replica ]]; then
   private_ip=$(curl -fsS -H "X-aws-ec2-metadata-token: $token" \
     http://169.254.169.254/latest/meta-data/local-ipv4)
   case "$REPLICA_HOST" in
-    A) replica_one=shard-1-leader; replica_two=shard-2-follower-1 ;;
-    B) replica_one=shard-1-follower-1; replica_two=shard-2-leader ;;
-    C) replica_one=shard-1-follower-2; replica_two=shard-2-follower-2 ;;
+    A) replicas=(shard-1-leader shard-2-follower-1); extra=shard-3-follower-1 ;;
+    B) replicas=(shard-1-follower-1 shard-2-leader); extra=shard-3-follower-2 ;;
+    C) replicas=(shard-1-follower-2 shard-2-follower-2); extra= ;;
+    D) replicas=(); extra=shard-3-leader ;;
     *) echo "Invalid replica host: $REPLICA_HOST" >&2; exit 2 ;;
   esac
-  for shard in shard-1 shard-2; do
-    if [[ "$shard" == shard-1 ]]; then
-      replica_id=$replica_one
-      port=8081
-    else
-      replica_id=$replica_two
-      port=8082
-    fi
+  if [[ "${ENABLE_M5:-false}" == true && -n "$extra" ]]; then
+    replicas+=("$extra")
+  elif [[ "$REPLICA_HOST" == D ]]; then
+    exit 2
+  fi
+  units=()
+  for replica_id in "${replicas[@]}"; do
+    shard="${replica_id:0:7}"
+    port=$((8080 + ${shard#shard-}))
+    units+=("kvstore-m3-replica@$shard.service")
     if [[ "$replica_id" == *-leader ]]; then
       replica_role=leader
     else
@@ -106,6 +117,7 @@ REPLICA_ADDRESS=http://$private_ip:$port
 COORDINATOR_URL=$COORDINATOR_URL
 KAFKA_BOOTSTRAP_SERVERS=$KAFKA_BOOTSTRAP_SERVERS
 REPAIR_SHARED_TOKEN=$REPAIR_SHARED_TOKEN
+ARTIFACT_REVISION=${ARTIFACT_REVISION:-unknown}
 ENV
     chown root:kvstore "/etc/kvstore-m3/$shard.env"
     chmod 0640 "/etc/kvstore-m3/$shard.env"
@@ -113,9 +125,11 @@ ENV
   install -m 0644 /opt/kvstore/infra/application/m3-replica@.service \
     /etc/systemd/system/kvstore-m3-replica@.service
   systemctl daemon-reload
-  systemctl enable kvstore-m3-replica@shard-1.service kvstore-m3-replica@shard-2.service
-  systemctl --no-block restart kvstore-m3-replica@shard-1.service
-  systemctl --no-block restart kvstore-m3-replica@shard-2.service
+  if [[ "${ENABLE_M5:-false}" != true && -f /etc/kvstore-m3/shard-3.env ]]; then
+    systemctl --no-block disable --now kvstore-m3-replica@shard-3.service
+  fi
+  systemctl enable "${units[@]}"
+  systemctl --no-block restart "${units[@]}"
 else
   echo "Invalid M3 service role: $MODE" >&2
   exit 2

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from prometheus_client import CollectorRegistry, Counter, Histogram, start_http_server
+from prometheus_client import CollectorRegistry, Counter, Histogram, Info, start_http_server
 
 TRACE_HEADER = "X-Trace-ID"
 TRACE_ID = re.compile(r"[a-fA-F0-9]{32}")
@@ -65,6 +65,8 @@ def log_event(event: str, **fields) -> None:
 class RequestMetrics:
     def __init__(self):
         self.registry = CollectorRegistry()
+        self.revision = os.getenv("ARTIFACT_REVISION", "local")
+        Info("kvstore_build", "Running artifact revision", registry=self.registry).info({"revision": self.revision})
         labels = ("shard_id", "operation", "outcome")
         self.requests = Counter("kvstore_requests_total", "Completed HTTP operations",
                                 labels, registry=self.registry)

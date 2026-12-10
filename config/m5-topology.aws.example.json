@@ -1,0 +1,64 @@
+{
+  "registration_networks": [
+    "127.0.0.0/8",
+    "10.0.2.0/24",
+    "10.0.3.0/24"
+  ],
+  "shards": {
+    "shard-1": [
+      {
+        "replica_id": "shard-1-leader",
+        "role": "leader",
+        "port": 8081
+      },
+      {
+        "replica_id": "shard-1-follower-1",
+        "role": "follower",
+        "port": 8081
+      },
+      {
+        "replica_id": "shard-1-follower-2",
+        "role": "follower",
+        "port": 8081
+      }
+    ],
+    "shard-2": [
+      {
+        "replica_id": "shard-2-follower-1",
+        "role": "follower",
+        "port": 8082
+      },
+      {
+        "replica_id": "shard-2-leader",
+        "role": "leader",
+        "port": 8082
+      },
+      {
+        "replica_id": "shard-2-follower-2",
+        "role": "follower",
+        "port": 8082
+      }
+    ],
+    "shard-3": [
+      {
+        "replica_id": "shard-3-leader",
+        "role": "leader",
+        "port": 8083
+      },
+      {
+        "replica_id": "shard-3-follower-1",
+        "role": "follower",
+        "port": 8083
+      },
+      {
+        "replica_id": "shard-3-follower-2",
+        "role": "follower",
+        "port": 8083
+      }
+    ]
+  },
+  "active_shards": [
+    "shard-1",
+    "shard-2"
+  ]
+}

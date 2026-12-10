@@ -11,7 +11,10 @@ def main() -> None:
     inventory = parser.add_mutually_exclusive_group()
     inventory.add_argument("--aws-hosts", nargs=5, metavar=("COORDINATOR", "A", "B", "C", "KAFKA"))
     inventory.add_argument("--local-topology", type=Path)
+    parser.add_argument("--aws-extra-host", help="Private address of the M5 shard-3 leader")
     args = parser.parse_args()
+    if args.aws_extra_host and not args.aws_hosts:
+        parser.error("--aws-extra-host requires --aws-hosts")
     local = "host.docker.internal"
     coordinator, host_a, host_b, host_c, kafka = args.aws_hosts or [local] * 5
     replicas = [
@@ -22,6 +25,12 @@ def main() -> None:
         (host_a, "shard-2-follower-1", 9182, 9182),
         (host_c, "shard-2-follower-2", 9182, 9186),
     ]
+    if args.aws_extra_host:
+        replicas.extend([
+            (args.aws_extra_host, "shard-3-leader", 9183, 9183),
+            (host_a, "shard-3-follower-1", 9183, 9183),
+            (host_b, "shard-3-follower-2", 9183, 9183),
+        ])
     targets = [{"targets": [f"{coordinator}:9180"], "labels": {"component": "coordinator"}}]
     if args.local_topology:
         topology = json.loads(args.local_topology.read_text())
