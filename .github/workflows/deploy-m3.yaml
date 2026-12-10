@@ -170,6 +170,7 @@ jobs:
           docker compose config --quiet
           docker compose pull
           docker compose run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker compose run --rm --no-deps --entrypoint promtool -v "$PWD:/rules:ro" prometheus test rules /rules/rules.test.yml
           docker compose run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
           compose_binary=$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')
           test -x "$compose_binary"
@@ -177,7 +178,7 @@ jobs:
           mapfile -t images < <(docker compose config --images)
           docker save -o "$RUNNER_TEMP/monitoring-images.tar" "${images[@]}"
           tar -czf "$RUNNER_TEMP/m4-monitoring.tar.gz" \
-            compose.yaml prometheus.yml alertmanager.yml blackbox.yml rules.yml targets grafana write-targets.py \
+            compose.yaml prometheus.yml alertmanager.yml blackbox.yml rules.yml latency-thresholds.yml targets grafana write-targets.py \
             -C "$RUNNER_TEMP" monitoring-images.tar docker-compose
           bucket=$(aws cloudformation list-exports \
             --query "Exports[?Name=='CapstoneArtifactBucketName'].Value | [0]" --output text)

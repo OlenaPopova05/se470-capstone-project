@@ -1,7 +1,6 @@
 """Bounded, best-effort delivery of version-preserving follower repairs."""
 
 import json
-import logging
 import queue
 import time
 from dataclasses import dataclass
@@ -11,7 +10,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-LOG = logging.getLogger(__name__)
+from kvstore.observability import TRACE_HEADER, log_event
 
 
 @dataclass(frozen=True)
@@ -20,6 +19,9 @@ class RepairTask:
     table_name: str
     key: str
     state: dict[str, Any]
+    trace_id: str | None = None
+    shard_id: str = ""
+    replica_id: str = ""
 
     def payload(self) -> dict[str, Any]:
         return {
@@ -34,10 +36,13 @@ class RepairTask:
 
 
 def send_repair(task: RepairTask, token: str) -> str:
+    headers = {"Content-Type": "application/json", "X-Repair-Token": token}
+    if task.trace_id:
+        headers[TRACE_HEADER] = task.trace_id
     request = Request(
         f"{task.address}/internal/repair",
         data=json.dumps(task.payload(), allow_nan=False).encode("utf-8"),
-        headers={"Content-Type": "application/json", "X-Repair-Token": token},
+        headers=headers,
         method="POST",
     )
     with urlopen(request, timeout=2) as response:
@@ -79,7 +84,8 @@ class RepairDispatcher:
                 self._queue.put_nowait(task)
             except queue.Full:
                 self._counts["dropped"] += 1
-                LOG.warning("Read Repair queue full; dropping repair for %s/%s", task.table_name, task.key)
+                log_event("repair_dropped", shard_id=task.shard_id, replica_id=task.replica_id,
+                          event_id=task.state["event_id"])
                 return False
             self._counts["scheduled"] += 1
             return True
@@ -106,20 +112,21 @@ class RepairDispatcher:
             status = "failed"
             for attempt in range(2):
                 try:
-                    status = self._sender(task, self._token)
-                    if status not in ("applied", "ignored"):
+                    result = self._sender(task, self._token)
+                    if result not in ("applied", "ignored"):
                         raise ValueError("Invalid repair status")
+                    status = result
                     break
                 except (HTTPError, URLError, OSError, TimeoutError, ValueError) as error:
                     if isinstance(error, HTTPError) and error.code == 409:
                         with self._lock:
                             self._counts["repair_conflicts"] += 1
                     if attempt == 1 or isinstance(error, HTTPError) and error.code in (403, 409):
-                        LOG.warning("Read Repair failed for %s/%s: %s", task.table_name, task.key, error)
                         break
-                except Exception as error:
-                    LOG.exception("Unexpected Read Repair failure for %s/%s: %s", task.table_name, task.key, error)
+                except Exception:
                     break
+            log_event("repair_delivery", trace_id=task.trace_id, shard_id=task.shard_id,
+                      replica_id=task.replica_id, event_id=task.state["event_id"], outcome=status)
             with self._lock:
                 self._counts[status] += 1
                 self._latency_total_seconds += time.monotonic() - start

@@ -23,6 +23,8 @@ from kvstore.kafka_log import KafkaLog, LogUnavailable
 from kvstore.leader import LeaderWriter
 from kvstore.models import CreateRecordRequest, Record, RepairRequest, RepairResponse
 from kvstore.quorum import RecordIntegrityError
+from kvstore.observability import ObserveHTTP, RequestMetrics, configure_logging, log_event
+from kvstore.replica_metrics import ReplicaMetrics
 from kvstore.sqlite_store import SQLiteReplicaStore
 
 
@@ -102,11 +104,25 @@ def create_replica_app(
                                                       leader=role == "leader")
                                               if kafka_bootstrap_servers else None)
     writer = LeaderWriter(shard_id, store, event_log) if role == "leader" and event_log else None
-    follower = FollowerConsumer(shard_id, store, event_log) if role == "follower" and event_log else None
+    pause_file = os.getenv("FOLLOWER_PAUSE_FILE")
+    follower = (FollowerConsumer(shard_id, store, event_log, replica_id,
+                                 pause_file=Path(pause_file) if pause_file else None)
+                if role == "follower" and event_log else None)
     service = ReplicaService(store, writer, follower)
+    configure_logging()
+    metrics = RequestMetrics()
+    samples = ReplicaMetrics(service, role, event_log) if event_log is not None else None
+    if samples is not None:
+        metrics.registry.register(samples)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        async with metrics.listener():
+            async with replica_lifecycle():
+                yield
+
+    @asynccontextmanager
+    async def replica_lifecycle():
         async def announce() -> None:
             consecutive_failures = 0
             while True:
@@ -135,6 +151,8 @@ def create_replica_app(
         task = asyncio.create_task(announce())
         recovery_task = asyncio.create_task(recover_leader()) if writer is not None else None
         follower_task = asyncio.create_task(asyncio.to_thread(follower.run, follower_stop)) if follower else None
+        sample_task = (asyncio.create_task(samples.run(follower_stop))
+                       if samples and int(os.getenv("METRICS_PORT", "0")) else None)
         try:
             yield
         finally:
@@ -145,15 +163,20 @@ def create_replica_app(
                 recovery_task.cancel()
                 with suppress(asyncio.CancelledError):
                     await recovery_task
+            follower_stop.set()
             if follower_task is not None:
-                follower_stop.set()
                 await follower_task
+            if sample_task is not None:
+                await sample_task
             if event_log is not None:
                 await asyncio.to_thread(event_log.close)
             service.store.close()
 
     app = FastAPI(title="Replicated Shard API", version="1.1.0", lifespan=lifespan)
     app.state.replica_service = service
+    app.state.metrics = metrics
+    app.add_middleware(ObserveHTTP, metrics=metrics, component="replica",
+                       shard_id=shard_id, replica_id=replica_id)
 
     @app.exception_handler(APIError)
     async def api_error_handler(_request: Request, error: APIError) -> Response:
@@ -181,6 +204,8 @@ def create_replica_app(
             raise APIError(409, "record_integrity_conflict", str(error)) from error
         except ValueError as error:
             raise APIError(400, "bad_request", str(error)) from error
+        log_event("repair_applied", shard_id=shard_id, replica_id=replica_id,
+                  event_id=body.event_id, outcome=status)
         return {"status": status}
 
     @app.put("/internal/records/{table_name}/{key}", status_code=201, response_model=Record)
@@ -243,6 +268,7 @@ def main() -> None:
         ),
         host=host,
         port=port,
+        access_log=False,
     )
 
 

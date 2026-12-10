@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one comparable YCSB scenario against an M2 or M3 Coordinator."""
+"""Run one comparable YCSB scenario against an M2, M3 or M4 Coordinator."""
 
 import argparse
 import hashlib
@@ -9,10 +9,13 @@ import platform
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+from server_measurements import CLIENT_TARGET_MS, snapshot, write_server_evidence
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -102,8 +105,18 @@ def require_success(metrics, expected):
     return operations, successes
 
 
-def summarize(metrics, expected):
-    operations, successes = require_success(metrics, expected)
+def summarize(metrics, expected, *, allow_failures=False):
+    if allow_failures:
+        attempts_by_op = {
+            op: sum(int(count) for status, count in metrics.get(op, {}).items() if status.startswith("Return="))
+            for op in ("READ", "INSERT")
+        }
+        operations = sum(attempts_by_op.values())
+        successes = sum(int(metrics.get(op, {}).get("Return=OK", 0)) for op in attempts_by_op)
+        if operations != expected:
+            raise RuntimeError(f"Expected {expected} attempts; got {operations}")
+    else:
+        operations, successes = require_success(metrics, expected)
     result = {
         "operations": operations,
         "successful": successes,
@@ -111,6 +124,14 @@ def summarize(metrics, expected):
         "throughput_ops_s": float(metrics["OVERALL"]["Throughput(ops/sec)"]),
         "latency_ms": {},
     }
+    if allow_failures:
+        result["client_availability"] = {}
+        for operation, group in (("READ", "reads"), ("INSERT", "writes")):
+            good = int(metrics.get(operation, {}).get("Return=OK", 0))
+            attempts = attempts_by_op[operation]
+            result["client_availability"][group] = {
+                "correct": good, "attempts": attempts, "passed": good / attempts >= .99 if attempts else None,
+            }
     for operation in ("READ", "INSERT"):
         data = metrics.get(operation)
         if not data or int(data.get("Operations", 0)) == 0:
@@ -127,7 +148,8 @@ def summarize(metrics, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--milestone", type=int, choices=(2, 3), required=True)
+    parser.add_argument("--milestone", type=int, choices=(2, 3, 4), required=True)
+    parser.add_argument("--prometheus-url", help="Prometheus origin or SSH tunnel for M4 server measurements")
     parser.add_argument("--url", required=True, help="Coordinator origin, without a path")
     parser.add_argument("--scenario", choices=SCENARIOS, required=True)
     parser.add_argument("--repeat", type=int, required=True)
@@ -144,6 +166,8 @@ def main():
         parser.error("repeat and operation counts must be positive")
     if not re.fullmatch(r"https?://[^/]+/?", args.url):
         parser.error("url must be a Coordinator origin such as http://host:8080")
+    if args.milestone == 4 and not args.prometheus_url:
+        parser.error("M4 requires --prometheus-url")
     url = args.url.rstrip("/")
     read_share, insert_share = SCENARIOS[args.scenario]
 
@@ -215,18 +239,33 @@ def main():
             "-p", "insertproportion=0.0"))
         require_success(warm_read, args.warmup_count)
 
-        if args.scenario == "insert-only":
-            measured = run_ycsb(classpath, "-load", workload, url, measured_table,
-                                directory / "measure.txt")
-            expected = args.record_count
-        else:
+        insert_only = args.scenario == "insert-only"
+        if not insert_only:
             preload = run_ycsb(classpath, "-load", workload, url, measured_table,
                                directory / "preload.txt")
             require_success(preload, args.record_count)
-            measured = run_ycsb(classpath, "-t", workload, url, measured_table,
-                                directory / "measure.txt")
-            expected = args.operation_count
-        summary = summarize(measured, expected)
+        before = None
+        if args.prometheus_url:
+            time.sleep(6)
+            before = snapshot(args.prometheus_url)
+        started = time.time()
+        measured = run_ycsb(classpath, "-load" if insert_only else "-t", workload, url,
+                            measured_table, directory / "measure.txt")
+        finished = time.time()
+        expected = args.record_count if insert_only else args.operation_count
+        if args.prometheus_url:
+            time.sleep(6)
+            after = snapshot(args.prometheus_url)
+            write_server_evidence(directory / "server-measurements.json", args.prometheus_url,
+                                  before, started, finished, after)
+        summary = summarize(measured, expected, allow_failures=args.milestone == 4)
+        if args.milestone == 4:
+            summary["client_latency_slo"] = {
+                op: {"target_ms": target,
+                     "passed": summary["latency_ms"][op]["p99"] <= target
+                     if op in summary["latency_ms"] else None}
+                for op, target in CLIENT_TARGET_MS.items()
+            }
         summary["completed_utc"] = utc_now()
         (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(f"Complete: {directory}", flush=True)

@@ -1,0 +1,16 @@
+[Unit]
+Description=Private health probe for the capstone Kafka broker
+Requires=kvstore-m3-refresh.service
+After=kvstore-m3-refresh.service
+
+[Service]
+Type=simple
+User=kafka
+Group=kafka
+WorkingDirectory=/opt/kvstore
+ExecStart=/usr/bin/python3 -m kvstore.broker_health
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

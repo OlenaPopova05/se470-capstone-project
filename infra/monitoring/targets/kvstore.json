@@ -20,7 +20,7 @@
   },
   {
     "targets": [
-      "host.docker.internal:9182"
+      "host.docker.internal:9183"
     ],
     "labels": {
       "component": "replica",
@@ -31,7 +31,7 @@
   },
   {
     "targets": [
-      "host.docker.internal:9183"
+      "host.docker.internal:9185"
     ],
     "labels": {
       "component": "replica",
@@ -53,7 +53,7 @@
   },
   {
     "targets": [
-      "host.docker.internal:9185"
+      "host.docker.internal:9182"
     ],
     "labels": {
       "component": "replica",

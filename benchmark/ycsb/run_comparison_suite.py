@@ -14,11 +14,14 @@ SCENARIOS = ("insert-only", "read-only", "read-heavy", "balanced")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--milestone", type=int, choices=(2, 3), required=True)
+    parser.add_argument("--milestone", type=int, choices=(2, 3, 4), required=True)
+    parser.add_argument("--prometheus-url")
     parser.add_argument("--url", required=True)
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args()
+    if args.milestone == 4 and not args.prometheus_url:
+        parser.error("M4 requires --prometheus-url")
     if args.repeats < 1:
         parser.error("repeats must be positive")
 
@@ -34,7 +37,9 @@ def main():
                             "repeat": repeat, "experiment_id": args.experiment_id,
                             "coordinator_url": args.url.rstrip("/"), "threads": 4,
                             "record_count": 10_000, "operation_count": 10_000}
-                if (summary.get("successful") != 10_000 or summary.get("error_rate") != 0
+                if (summary.get("operations") != 10_000
+                        or (args.milestone != 4 and summary.get("successful") != 10_000)
+                        or (args.milestone == 4 and not (directory / "server-measurements.json").exists())
                         or any(environment.get(key) != value for key, value in expected.items())):
                     raise RuntimeError(f"Existing result is incomplete: {summary_path}")
                 print(f"Skipping completed {scenario} run {repeat}", flush=True)
@@ -45,6 +50,8 @@ def main():
                        "--milestone", str(args.milestone), "--url", args.url,
                        "--scenario", scenario, "--repeat", str(repeat),
                        "--experiment-id", args.experiment_id]
+            if args.prometheus_url:
+                command.extend(["--prometheus-url", args.prometheus_url])
             print(f"Running M{args.milestone} {scenario} repeat {repeat}/{args.repeats}", flush=True)
             subprocess.run(command, check=True)
 

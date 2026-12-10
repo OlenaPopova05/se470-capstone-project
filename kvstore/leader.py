@@ -6,6 +6,7 @@ from typing import Any
 from kvstore.coordinator import APIError, is_json_value
 from kvstore.event import MutationEvent
 from kvstore.kafka_log import KafkaLog, LogUnavailable
+from kvstore.observability import log_event
 from kvstore.sqlite_store import SQLiteReplicaStore
 
 
@@ -22,10 +23,20 @@ class LeaderWriter:
         start = self.store.next_offset(self.topic)
         for entry in self.log.read_range(start, stop):
             event = entry.event
-            self.store.apply_event(topic=self.topic, partition=0, offset=entry.offset,
+            outcome = self.store.apply_event(topic=self.topic, partition=0, offset=entry.offset,
                                    table_name=event.table_name, key=event.key,
                                    operation=event.operation, value=event.value,
                                    version=event.version, timestamp=event.timestamp, event_id=event.event_id)
+
+            log_event("kafka_apply", role="leader", shard_id=self.shard_id, topic=self.topic,
+                      partition=0, offset=entry.offset, event_id=event.event_id, outcome=outcome)
+
+    def _publish(self, event: MutationEvent) -> int:
+        log_event("kafka_publish_attempt", shard_id=self.shard_id, topic=self.topic, event_id=event.event_id)
+        offset = self.log.publish(event)
+        log_event("kafka_published", shard_id=self.shard_id, topic=self.topic, partition=0,
+                  offset=offset, event_id=event.event_id)
+        return offset
 
     def recover(self) -> None:
         """Replay through a fixed end offset before exposing writes."""
@@ -40,7 +51,7 @@ class LeaderWriter:
             if pending is not None:
                 if pending.shard_id != self.shard_id:
                     raise LogUnavailable("Pending publication belongs to another shard")
-                offset = self.log.publish(pending)
+                offset = self._publish(pending)
                 self._replay_to(offset + 1)
                 if self.store.pending_event() is not None:
                     raise LogUnavailable("Pending publication was not reconciled")
@@ -53,7 +64,7 @@ class LeaderWriter:
     def _write(self, event: MutationEvent) -> None:
         try:
             self.store.stage_event(event)
-            offset = self.log.publish(event)
+            offset = self._publish(event)
             self._replay_to(offset + 1)
             if self.store.pending_event() is not None:
                 raise LogUnavailable("Published mutation was not applied")

@@ -1,0 +1,73 @@
+rule_files:
+  - rules.yml
+evaluation_interval: 5s
+tests:
+  - name: node loss, quorum loss and follower lag
+    interval: 5s
+    input_series:
+      - series: 'up{job="kvstore",component="replica",instance="c"}'
+        values: '1 0 0 0 0 1'
+      - series: 'kvstore_read_quorum_available{shard_id="shard-1"}'
+        values: '1 0 0 0 0 1'
+      - series: 'kvstore_replication_lag_seconds{replica_id="follower"}'
+        values: '0 11 12 13 14 NaN 0'
+      - series: 'kvstore_replication_backlog_events{replica_id="follower"}'
+        values: '0 3 3 3 3 NaN 0'
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: StoreNodeDown
+        exp_alerts: []
+      - eval_time: 15s
+        alertname: StoreNodeDown
+        exp_alerts:
+          - exp_labels: {job: kvstore, component: replica, instance: c}
+            exp_annotations: {summary: Unreachable replica at c}
+      - eval_time: 15s
+        alertname: StoreReadQuorumUnavailable
+        exp_alerts:
+          - exp_labels: {shard_id: shard-1}
+            exp_annotations: {summary: Read quorum unavailable on shard-1}
+      - eval_time: 15s
+        alertname: ReplicationLagHigh
+        exp_alerts: []
+      - eval_time: 20s
+        alertname: ReplicationLagHigh
+        exp_alerts:
+          - exp_labels: {replica_id: follower}
+            exp_annotations: {summary: follower has unapplied events older than 10 seconds}
+      - eval_time: 25s
+        alertname: ReplicationLagHigh
+        exp_alerts: []
+      - eval_time: 25s
+        alertname: StoreNodeDown
+        exp_alerts: []
+  - name: high p99 on a busy shard, with idle and sparse controls
+    interval: 5s
+    input_series:
+      - series: 'kvstore_latency_alert_threshold_seconds{operation="READ"}'
+        values: '0.05+0x24'
+      - series: 'kvstore_latency_alert_min_requests{operation="READ"}'
+        values: '100+0x24'
+      - series: 'kvstore_request_duration_seconds_bucket{component="coordinator",outcome="success",shard_id="busy",operation="READ",le="0.01"}'
+        values: '0+0x12 20+20x11'
+      - series: 'kvstore_request_duration_seconds_bucket{component="coordinator",outcome="success",shard_id="busy",operation="READ",le="0.1"}'
+        values: '0+20x24'
+      - series: 'kvstore_request_duration_seconds_bucket{component="coordinator",outcome="success",shard_id="busy",operation="READ",le="+Inf"}'
+        values: '0+20x24'
+      - series: 'kvstore_request_duration_seconds_count{component="coordinator",outcome="success",shard_id="busy",operation="READ"}'
+        values: '0+20x24'
+      - series: 'kvstore_request_duration_seconds_bucket{component="coordinator",outcome="success",shard_id="sparse",operation="READ",le="0.1"}'
+        values: '0+1x24'
+      - series: 'kvstore_request_duration_seconds_bucket{component="coordinator",outcome="success",shard_id="sparse",operation="READ",le="+Inf"}'
+        values: '0+1x24'
+      - series: 'kvstore_request_duration_seconds_count{component="coordinator",outcome="success",shard_id="sparse",operation="READ"}'
+        values: '0+1x24'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: StoreHighP99
+        exp_alerts:
+          - exp_labels: {shard_id: busy, operation: READ}
+            exp_annotations: {summary: Server p99 high for READ on busy}
+      - eval_time: 120s
+        alertname: StoreHighP99
+        exp_alerts: []

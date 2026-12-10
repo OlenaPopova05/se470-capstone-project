@@ -25,5 +25,6 @@ groups:
           and on (operation, shard_id)
           (sum by (operation, shard_id) (increase(kvstore_request_duration_seconds_count{component="coordinator",outcome="success",shard_id!=""}[1m]))
           >= on (operation) group_left kvstore_latency_alert_min_requests)
+        for: 15s
         annotations:
           summary: 'Server p99 high for {{ $labels.operation }} on {{ $labels.shard_id }}'

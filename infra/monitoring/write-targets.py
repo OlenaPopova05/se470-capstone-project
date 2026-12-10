@@ -13,19 +13,18 @@ def main() -> None:
     local = "host.docker.internal"
     coordinator, host_a, host_b, host_c, kafka = args.aws_hosts or [local] * 5
     replicas = [
-        (host_a, "shard-1-leader", 9181),
-        (host_b, "shard-1-follower-1", 9181),
-        (host_c, "shard-1-follower-2", 9181),
-        (host_b, "shard-2-leader", 9182),
-        (host_a, "shard-2-follower-1", 9182),
-        (host_c, "shard-2-follower-2", 9182),
+        (host_a, "shard-1-leader", 9181, 9181),
+        (host_b, "shard-1-follower-1", 9181, 9183),
+        (host_c, "shard-1-follower-2", 9181, 9185),
+        (host_b, "shard-2-leader", 9182, 9184),
+        (host_a, "shard-2-follower-1", 9182, 9182),
+        (host_c, "shard-2-follower-2", 9182, 9186),
     ]
     targets = [{"targets": [f"{coordinator}:9180"], "labels": {"component": "coordinator"}}]
-    for index, (host, replica_id, port) in enumerate(replicas):
+    for host, replica_id, aws_port, local_port in replicas:
         prefix, shard, role, *_ = replica_id.split("-", 3)
         shard_id = f"{prefix}-{shard}"
-        if not args.aws_hosts:
-            port = 9181 + index
+        port = aws_port if args.aws_hosts else local_port
         targets.append({"targets": [f"{host}:{port}"], "labels": {
             "component": "replica", "shard_id": shard_id, "replica_id": replica_id, "role": role,
         }})

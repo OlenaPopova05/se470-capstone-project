@@ -11,11 +11,13 @@ from threading import RLock
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from contextvars import copy_context
 
 from kvstore.catalog import CatalogError, SQLiteTableCatalog, TableAlreadyRegistered
 from kvstore.ring import ConsistentHashRing, VIRTUAL_NODES_PER_SHARD
 from kvstore.quorum import RecordIntegrityError, newest_state, parse_state, state_order
+from kvstore.observability import TRACE_HEADER, log_event, route_to_shard, trace_headers
 from kvstore.read_repair import RepairDispatcher, RepairTask
 from kvstore.shard_client import HTTPRecordStore, StoreUnavailable
 from kvstore.storage import InMemoryRecordStore, RecordAlreadyExists, RecordNotFound, RecordStore
@@ -221,7 +223,8 @@ class Coordinator:
 
     @staticmethod
     def _fetch_replica_state(address: str, table_name: str, key: str) -> dict[str, Any]:
-        with urlopen(f"{address}/internal/replica-records/{table_name}/{key}", timeout=2) as response:
+        request = Request(f"{address}/internal/replica-records/{table_name}/{key}", headers=trace_headers())
+        with urlopen(request, timeout=2) as response:
             if response.status != 200:
                 raise ValueError("Replica did not return a state")
             return parse_state(json.load(response))
@@ -234,6 +237,7 @@ class Coordinator:
                 raise APIError(404, "table_not_found", "Table does not exist")
         assert self.topology is not None
         shard_id = self.topology.owner(table_name, key)
+        route_to_shard(shard_id)
         eligible = self.ready_replicas(shard_id)
         if len(eligible) < self.read_quorum:
             raise APIError(503, "service_unavailable", "Required read quorum is unavailable")
@@ -241,8 +245,9 @@ class Coordinator:
             start = self._read_rotation.get(shard_id, 0) % len(eligible)
             self._read_rotation[shard_id] = start + 1
         selected = [eligible[(start + index) % len(eligible)] for index in range(self.read_quorum)]
+        log_event("read_fanout", shard_id=shard_id, replica_ids=[replica_id for replica_id, _ in selected])
         with ThreadPoolExecutor(max_workers=self.read_quorum) as executor:
-            futures = [executor.submit(self._fetch_replica_state, address, table_name, key)
+            futures = [executor.submit(copy_context().run, self._fetch_replica_state, address, table_name, key)
                        for _replica_id, address in selected]
             try:
                 states = [future.result() for future in futures]
@@ -259,7 +264,8 @@ class Coordinator:
             for (replica_id, address), state in zip(selected, states):
                 if (self.topology.by_id[replica_id].role == "follower"
                         and state_order(state) < winning_order):
-                    self.repair.enqueue(RepairTask(address, table_name, key, newest))
+                    self.repair.enqueue(RepairTask(address, table_name, key, newest, trace_headers().get(TRACE_HEADER),
+                                                   shard_id, replica_id))
         return table_name, key, newest
 
     def register_shard(self, definition: Any) -> dict[str, str | int]:
@@ -307,6 +313,7 @@ class Coordinator:
             if not write or self.topology is None:
                 raise APIError(503, "service_unavailable", "Quorum read path is not active yet")
             shard_id = self.topology.owner(table_name, key)
+            route_to_shard(shard_id)
             leader = self.topology.leader(shard_id)
             addresses = dict(self.ready_replicas(shard_id))
             if leader.replica_id not in addresses:
@@ -316,6 +323,7 @@ class Coordinator:
             if len(self.shards) < 2:
                 raise APIError(503, "service_unavailable", "At least two shards are required")
             shard_id = self._ring.owner(table_name, key)
+            route_to_shard(shard_id)
             return table_name, key, HTTPRecordStore(self.shards[shard_id])
 
     def create_record(self, table_name: Any, key: Any, body: Any) -> dict[str, Any]:

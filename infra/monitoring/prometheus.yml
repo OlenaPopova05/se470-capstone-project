@@ -1,13 +1,14 @@
 global:
   scrape_interval: 5s
   evaluation_interval: 5s
-rule_files: [rules.yml]
+rule_files: [rules.yml, latency-thresholds.yml]
 alerting:
   alertmanagers:
     - static_configs:
         - targets: [alertmanager:9093]
 scrape_configs:
   - job_name: kvstore
+    honor_labels: true
     file_sd_configs:
       - files: [targets/kvstore.json]
   - job_name: kafka

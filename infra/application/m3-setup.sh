@@ -19,11 +19,12 @@ if [[ "$MODE" == broker ]]; then
   /bin/bash /opt/kvstore/infra/application/m3-broker-setup.sh
   install -m 0644 /opt/kvstore/infra/application/m3-kafka.service /etc/systemd/system/kvstore-m3-kafka.service
   install -m 0644 /opt/kvstore/infra/application/m3-topics.service /etc/systemd/system/kvstore-m3-topics.service
+  install -m 0644 /opt/kvstore/infra/application/m3-broker-health.service /etc/systemd/system/kvstore-m3-broker-health.service
   systemctl daemon-reload
-  systemctl enable kvstore-m3-kafka.service kvstore-m3-topics.service
+  systemctl enable kvstore-m3-kafka.service kvstore-m3-topics.service kvstore-m3-broker-health.service
   # The start jobs wait until this refresh service has finished.
   systemctl --no-block restart kvstore-m3-kafka.service
-  systemctl --no-block restart kvstore-m3-topics.service
+  systemctl --no-block restart kvstore-m3-topics.service kvstore-m3-broker-health.service
   exit 0
 fi
 
@@ -51,6 +52,8 @@ if [[ "$MODE" == coordinator ]]; then
   cat > /etc/kvstore-m3/coordinator.env <<ENV
 HOST=0.0.0.0
 PORT=8080
+METRICS_HOST=0.0.0.0
+METRICS_PORT=9180
 STORAGE_MODE=replicated
 COORDINATOR_DB_PATH=/var/lib/kvstore/coordinator/catalog.sqlite
 REPLICA_TOPOLOGY_FILE=/opt/kvstore/config/m3-topology.example.json
@@ -92,9 +95,12 @@ elif [[ "$MODE" == replica ]]; then
     cat > "/etc/kvstore-m3/$shard.env" <<ENV
 HOST=0.0.0.0
 PORT=$port
+METRICS_HOST=0.0.0.0
+METRICS_PORT=$((port + 1100))
 SHARD_ID=$shard
 REPLICA_ID=$replica_id
 REPLICA_ROLE=$replica_role
+FOLLOWER_PAUSE_FILE=/run/kvstore-pause-$replica_id
 REPLICA_DB_PATH=/var/lib/kvstore/replicas/$replica_id/state.sqlite
 REPLICA_ADDRESS=http://$private_ip:$port
 COORDINATOR_URL=$COORDINATOR_URL

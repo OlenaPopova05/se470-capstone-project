@@ -1,9 +1,11 @@
 """Independent Kafka replay and continuous consumption for one follower."""
 
 import logging
+from pathlib import Path
 from threading import Event
 
 from kvstore.kafka_log import InvalidLogEvent, KafkaLog, LogEntry, LogUnavailable, MissingHistory
+from kvstore.observability import log_event
 from kvstore.sqlite_store import ReplicaStateError, SQLiteReplicaStore
 
 
@@ -11,8 +13,11 @@ LOG = logging.getLogger(__name__)
 
 
 class FollowerConsumer:
-    def __init__(self, shard_id: str, store: SQLiteReplicaStore, log: KafkaLog) -> None:
+    def __init__(self, shard_id: str, store: SQLiteReplicaStore, log: KafkaLog,
+                 replica_id: str = "", pause_file: Path | None = None) -> None:
         self.shard_id = shard_id
+        self.replica_id = replica_id
+        self.pause_file = pause_file
         self.topic = f"{shard_id}.events"
         self.store = store
         self.log = log
@@ -24,10 +29,13 @@ class FollowerConsumer:
         event = entry.event
         if event.shard_id != self.shard_id:
             raise InvalidLogEvent("Follower received an event for another shard")
-        self.store.apply_event(topic=self.topic, partition=0, offset=entry.offset,
+        outcome = self.store.apply_event(topic=self.topic, partition=0, offset=entry.offset,
                                table_name=event.table_name, key=event.key,
                                operation=event.operation, value=event.value,
                                version=event.version, timestamp=event.timestamp, event_id=event.event_id)
+
+        log_event("kafka_apply", role="follower", shard_id=self.shard_id, replica_id=self.replica_id,
+                  topic=self.topic, partition=0, offset=entry.offset, event_id=event.event_id, outcome=outcome)
 
     def catch_up(self, stop_event: Event | None = None) -> None:
         """Reach the Kafka end offset captured at the start of this attempt."""
@@ -55,6 +63,9 @@ class FollowerConsumer:
             raise MissingHistory(f"Required Kafka history is missing: checkpoint={start}, range=[{low}, {high})")
         for entry in self.log.stream_from(start, stop_event,
                                           checkpoint=lambda: self.store.next_offset(self.topic)):
+            while self.pause_file and self.pause_file.exists():
+                if stop_event.wait(0.2):
+                    return
             self._apply(entry)
 
     def run(self, stop_event: Event) -> None:

@@ -79,13 +79,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (component, shard_id, operation) (rate(kvstore_requests_total[1m]))"
+          "expr": "sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m]))"
         }
       ]
     },
     {
       "id": 4,
-      "title": "Error rate",
+      "title": "Server error rate (5xx)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -100,9 +100,15 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (component, shard_id, operation) (rate(kvstore_requests_total{outcome=\"error\"}[1m])) / sum by (component, shard_id, operation) (rate(kvstore_requests_total[1m]))"
+          "expr": "sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total{outcome=\"error\"}[1m])) / sum by (component, shard_id, replica_id, operation) (rate(kvstore_requests_total[1m]))"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
     },
     {
       "id": 5,
@@ -121,17 +127,26 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le, component, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))"
+          "expr": "histogram_quantile(0.5, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))",
+          "legendFormat": "p50 {{component}} {{shard_id}} {{replica_id}} {{operation}}"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le, component, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))"
+          "expr": "histogram_quantile(0.95, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))",
+          "legendFormat": "p95 {{component}} {{shard_id}} {{replica_id}} {{operation}}"
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.99, sum by (le, component, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))"
+          "expr": "histogram_quantile(0.99, sum by (le, component, shard_id, replica_id, operation) (rate(kvstore_request_duration_seconds_bucket[1m])))",
+          "legendFormat": "p99 {{component}} {{shard_id}} {{replica_id}} {{operation}}"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
     },
     {
       "id": 6,
@@ -150,9 +165,16 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kvstore_replication_lag_seconds"
+          "expr": "kvstore_replication_lag_seconds",
+          "legendFormat": "{{replica_id}}"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
     },
     {
       "id": 7,
@@ -171,7 +193,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kvstore_replication_backlog_events"
+          "expr": "kvstore_replication_backlog_events",
+          "legendFormat": "{{replica_id}}"
         }
       ]
     },
@@ -192,11 +215,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kvstore_active_keys"
+          "expr": "kvstore_active_keys",
+          "legendFormat": "active {{shard_id}}"
         },
         {
           "refId": "B",
-          "expr": "kvstore_tombstones"
+          "expr": "kvstore_tombstones",
+          "legendFormat": "tombstones {{shard_id}}"
         }
       ]
     },

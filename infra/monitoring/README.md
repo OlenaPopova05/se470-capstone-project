@@ -1,6 +1,6 @@
 # Milestone 4 monitoring delivery
 
-This stack provisions Prometheus, Grafana, a broker health probe and Alertmanager. Application and broker listeners and calibration belong to later tasks. Until those listeners exist, Prometheus shows the application targets as down. The local broker probe can already measure TCP reachability.
+This stack provisions Prometheus, Grafana, a broker health probe and Alertmanager. Prometheus scrapes the Coordinator and replica metrics listeners. The local broker probe checks TCP reachability, and the AWS probe checks the broker's private HTTP health listener.
 
 ## Local startup
 
@@ -12,7 +12,7 @@ docker compose config --quiet
 docker compose up -d
 ```
 
-Open Grafana at `http://127.0.0.1:3000` and change its initial admin password. Prometheus is on loopback port 9090 and Alertmanager on loopback port 9093. The local target inventory uses `host.docker.internal`. Coordinator metrics are planned on port 9180, and replica metrics on ports 9181–9186 in shard and replica order. On Linux, the services must listen on an address reachable from the Docker bridge. A Kafka listener bound only to host loopback may need a bridge-reachable address for the TCP probe.
+Open Grafana at `http://127.0.0.1:3000` and change its initial admin password. Prometheus is on loopback port 9090 and Alertmanager on loopback port 9093. The local target inventory uses `host.docker.internal`. Set the Coordinator metrics port to 9180 and each replica metrics port to its application port plus 1100. On Linux, the services must listen on an address reachable from the Docker bridge. A Kafka listener bound only to host loopback may need a bridge-reachable address for the TCP probe.
 
 ## AWS Academy
 
@@ -24,10 +24,36 @@ Once the stack deploys, use its `MonitoringPublicIp` output for an SSH tunnel:
 ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 ec2-user@MONITORING_IP
 ```
 
-The monitoring security group grants the operator SSH. The application security groups grant the monitoring host access to the Coordinator metrics port (9180), replica metrics ports (9181–9182), and the broker health port (9183). The broker health endpoint will report whether its local Kafka listener is reachable. The host uses public-subnet egress for package installation and HTTPS notification delivery. Check bootstrap with `sudo journalctl -u kvstore-monitoring-refresh`.
+The monitoring security group grants the operator SSH. The application security groups grant the monitoring host access to the Coordinator metrics port (9180), replica metrics ports (9181–9182), and the broker health port (9183). The broker health endpoint reports whether its local Kafka listener is reachable. The host uses public-subnet egress for package installation and HTTPS notification delivery. Check bootstrap with `sudo journalctl -u kvstore-monitoring-refresh`.
 
 The template adds one `t3.small`, 12 GiB of gp2 and one public IPv4. This yields six instances, against the documented cap of nine. Using the unit rates from the M3 feasibility estimate, monitoring adds about $0.028/hour ($0.11 for four hours) and the combined six-host deployment is about $0.54 for four hours. These are planning figures before artifact storage, transfer and request charges. In a live lab, check remaining credit, available EC2 capacity, S3 access, private scrapes and HTTPS webhook receipt before recording successful verification.
 
 ## Metrics contract for instrumentation
 
 The dashboard and rules refer to the metric names in `rules.yml` and `grafana/dashboards/store.json`. Request series use bounded `operation` and `outcome` labels. Discovery supplies `component` and replica identity labels. The Coordinator supplies `shard_id` for routed operations. The latency rule becomes active when calibration publishes per-operation threshold and sample-count series. Its one-minute rate window is an initial expression to revisit with the instrumented workload. Verify firing and resolved notifications at the configured receiver after instrumentation. Before instrumentation, node-down notifications can exercise the delivery path.
+
+## Section 3 verification in one deployment
+
+Use `METRICS_HOST=0.0.0.0` in the isolated development environment so Docker can scrape the metrics listeners. For the AWS deployment, the startup scripts set the metrics host and port. The application API and the metrics listener use different ports. The response header `X-Trace-ID` links Coordinator and replica JSON logs. Find the leader's `kafka_published` event with that trace ID, then use its `event_id` to find the follower's `kafka_apply` event and checkpoint position. Look for `repair_delivery` and `repair_applied` when a repair occurs.
+
+### Baseline and calibration
+
+With the Coordinator and the Prometheus SSH tunnel reachable, run the same four YCSB workloads used for M3. Use an isolated measurement interval for each run so the server counters describe the same traffic as the YCSB client.
+
+```sh
+python3 benchmark/ycsb/run_comparison_suite.py --milestone 4 \
+  --url http://COORDINATOR:8080 --prometheus-url http://127.0.0.1:9090 \
+  --experiment-id M4_SESSION_ID
+```
+
+The runner stores client outcomes, p50/p95/p99 and SLO results alongside before/after Prometheus counters, per-shard server percentiles and one-minute calibration windows. Keep the YAML/JSON output, benchmark workload files and the active session interval. To measure client availability during a separate fault exercise, run `benchmark/ycsb/availability_probe.py --url http://COORDINATOR:8080 --seconds 180 --output availability.jsonl` from outside the Coordinator before injecting the fault. Its final read and write totals include timeouts and connection failures. Keep the probe interval and fault timestamps with the JSONL. Pause independent probing during the YCSB measured phases.
+
+Run `python3 infra/monitoring/calibrate-latency.py --output /tmp/latency-thresholds.yml PATH_TO_SERVER_MEASUREMENTS.json ...` using the healthy baseline runs. The calibration uses the highest measured p99 per operation among one-minute per-shard windows with at least 100 successful requests, plus 25% headroom rounded up to a millisecond. The high-p99 condition must persist for 15 seconds. Record the thresholds and the evidence files used. Install the generated file as `/opt/kvstore-monitoring/latency-thresholds.yml` on the monitoring host and recreate the Prometheus container to reload the bind mount, using the same receiver-file environment setting as bootstrap. Retain the baseline values when increasing the load to exercise the alert. Confirm firing and recovery at the receiver.
+
+### Fault exercise and alert receipt
+
+- Stop replica host C during the active session and record when the fault was injected, Prometheus marked the target down, quorum became unavailable and Slack received the notification. Verify strict reads return 503 and CREATE can succeed while both leaders and Kafka are reachable. Restart C and check follower catch-up, restored strict reads and the resolved notification before tearing down the stack.
+- To exercise replication lag independently, create `/run/kvstore-pause-shard-1-follower-2` on host C, write to shard 1, then watch backlog and the age of the oldest unapplied event. The marker pauses continuous application while the metrics listener stays alive. Leave it in place until the lag rule fires, then remove it and verify backlog and lag return to zero and Slack receives the resolution.
+- Save the notification times for node loss, high server p99 and follower lag in `#capstone-alerts`. All three exercises run against the current deployment.
+
+Run the deterministic rule checks locally with `promtool test rules infra/monitoring/rules.test.yml`. They exercise firing and recovery, including an unavailable lag sample and a sparse high-p99 series.

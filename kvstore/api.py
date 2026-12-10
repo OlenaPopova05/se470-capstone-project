@@ -7,11 +7,44 @@ from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
+from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
 
 from kvstore.coordinator import APIError, Coordinator
 from kvstore.models import (CreateRecordRequest, Record, ReplicaRegistration, ReplicaRegistrationResponse,
                             ShardRegistration, ShardRegistrationResponse, TableDefinition)
 from kvstore.topology import ReplicaTopology
+from kvstore.observability import ObserveHTTP, RequestMetrics, configure_logging
+
+
+class CoordinatorMetrics:
+    def __init__(self, coordinator: Coordinator):
+        self.coordinator = coordinator
+
+    def collect(self):
+        service = self.coordinator
+        inventory = {
+            "expected_replicas": GaugeMetricFamily("kvstore_expected_replicas", "Configured replicas", labels=["shard_id"]),
+            "ready_replicas": GaugeMetricFamily("kvstore_ready_replicas", "Ready replicas", labels=["shard_id"]),
+            "read_quorum_available": GaugeMetricFamily("kvstore_read_quorum_available", "Enough ready replicas for a read", labels=["shard_id"]),
+            "leader_ready": GaugeMetricFamily("kvstore_leader_ready", "Leader is ready", labels=["shard_id"]),
+        }
+        for shard_id, replicas in service.topology.shards.items():
+            ready = dict(service.ready_replicas(shard_id))
+            inventory["expected_replicas"].add_metric([shard_id], len(replicas))
+            inventory["ready_replicas"].add_metric([shard_id], len(ready))
+            inventory["read_quorum_available"].add_metric([shard_id], int(len(ready) >= service.read_quorum))
+            inventory["leader_ready"].add_metric([shard_id], int(service.topology.leader(shard_id).replica_id in ready))
+        yield from inventory.values()
+        if service.repair is not None:
+            snapshot = service.repair.snapshot()
+            depth = snapshot.pop("queue_depth")
+            latency = snapshot.pop("latency_total_seconds")
+            outcomes = CounterMetricFamily("kvstore_repair", "Read repair outcomes", labels=["result"])
+            for outcome, count in snapshot.items():
+                outcomes.add_metric([outcome], count)
+            yield outcomes
+            yield GaugeMetricFamily("kvstore_repair_queue_depth", "Queued repair jobs", value=depth)
+            yield CounterMetricFamily("kvstore_repair_duration_seconds", "Total time spent on repair jobs", value=latency)
 
 
 def configured_coordinator() -> Coordinator:
@@ -35,9 +68,19 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     """Create an isolated Coordinator application."""
 
     service = coordinator if coordinator is not None else configured_coordinator()
+    metrics = RequestMetrics()
+    configure_logging()
+    if service.topology is not None:
+        metrics.registry.register(CoordinatorMetrics(service))
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        async with metrics.listener():
+            async with coordinator_lifecycle():
+                yield
+
+    @asynccontextmanager
+    async def coordinator_lifecycle():
         task: asyncio.Task[None] | None = None
         if service.mode == "replicated":
             if service.repair is not None:
@@ -54,9 +97,11 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
                     await task
-                service.close()
+            service.close()
 
     app = FastAPI(title="Serverless Key-Value Store API", version="1.1.0", lifespan=lifespan)
+    app.add_middleware(ObserveHTTP, metrics=metrics, component="coordinator")
+    app.state.metrics = metrics
 
     @app.exception_handler(APIError)
     async def api_error_handler(request: Request, error: APIError) -> Response:

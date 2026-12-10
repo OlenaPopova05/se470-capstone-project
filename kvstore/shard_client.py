@@ -7,6 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from kvstore.storage import RecordAlreadyExists, RecordNotFound
+from kvstore.observability import trace_headers
 
 
 class StoreUnavailable(Exception):
@@ -21,7 +22,9 @@ class HTTPRecordStore:
     def _request(self, method: str, table_name: str, key: str, value: Any = None) -> tuple[int, bytes]:
         url = f"{self.address}/internal/records/{table_name}/{key}"
         body = json.dumps({"value": value}, allow_nan=False).encode("utf-8") if method == "PUT" else None
-        headers = {"Content-Type": "application/json"} if body is not None else {}
+        headers = trace_headers()
+        if body is not None:
+            headers["Content-Type"] = "application/json"
         request = Request(url, data=body, headers=headers, method=method)
         try:
             with urlopen(request, timeout=self.timeout) as response:

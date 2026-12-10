@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from threading import RLock
 from typing import Any, Literal
@@ -95,6 +96,14 @@ class SQLiteReplicaStore:
     def close(self) -> None:
         with self._lock:
             self._db.close()
+
+    def key_counts(self) -> tuple[int, int]:
+        """Take a read-only WAL snapshot without blocking the writer."""
+        with closing(sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True, timeout=1)) as db:
+            total, deleted = db.execute(
+                "SELECT COUNT(*), COALESCE(SUM(is_deleted), 0) FROM records"
+            ).fetchone()
+        return total - deleted, deleted
 
     def get_state(self, table_name: str, key: str) -> dict[str, Any]:
         with self._lock:

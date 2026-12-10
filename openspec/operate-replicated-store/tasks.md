@@ -17,8 +17,9 @@
 
 ## 3. Observability, SLOs and alerts
 
-- [ ] Instrument Coordinator requests and replica operations, including failures. Add trace-linked JSON logs for MCP/REST, fan-out, repair, Kafka publication and consumption. Verify a request can be reconstructed without disclosing values or credentials.
-- [ ] Provision the dashboard for cluster health, quorum, p50/p95/p99, ops/s, error rates, lag in events and seconds, shard size/traffic and repair outcomes. Check sparse, missing and idle observations.
+- [x] Instrument Coordinator REST requests and replica operations, including failures, and add trace-linked JSON logs for fan-out, repair, Kafka publication and consumption. Verify request correlation and metric label bounds locally. MCP trace propagation is verified with the adapter in Section 4.
+- [x] Provision the dashboard for cluster health, quorum, p50/p95/p99, ops/s, error rates, lag in events and seconds, shard size/traffic and repair outcomes. Check sparse, missing and idle observations locally.
+- [x] Smoke-test the benchmark capture and recovery paths in one local deployment. See the [local observability evidence](../../docs/evidence/m4-observability-local-20261208.md).
 - [ ] Create and preload fresh YCSB tables as required by each scenario. Run the four M3 workloads on M4 under comparable conditions and capture client and server measurements simultaneously. Evaluate READ/CREATE targets per measured phase and availability by operation group over the active session. Retain counts, raw evidence and environment differences.
 - [ ] Calibrate the server p99 rule and demonstrate firing and recovery under load. Stop host C and record node/quorum detection times and continued write behavior, then restart C and verify catch-up and strict reads before teardown. Pause a follower under writes and verify the lag alert and catch-up. Record timings from injection through notification.
 
@@ -27,6 +28,7 @@
 ## 4. MCP access
 
 - [ ] Publish the four tool schemas, structured outcomes, payload limit and operator-owned per-table policy. Reuse Coordinator REST semantics and implement fail-closed checks before dispatch.
+- [ ] Propagate a valid trace ID from each dispatched MCP call to the Coordinator and correlate its outcome with the existing REST trace.
 - [ ] Configure and verify table/key-specific DELETE confirmation in the selected MCP client. Test forbidden access without upstream calls, ambiguous HEAD 404, active null, duplicate CREATE, uncertain writes and untrusted instructions in stored values.
 - [ ] After deployment, register at least two demo tables through the Coordinator and seed the required test data. Demonstrate all four tools with a real client using different grants on those tables. Retain a redacted transcript.
 
