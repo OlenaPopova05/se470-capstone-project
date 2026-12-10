@@ -13,10 +13,10 @@
 
 ## 3. Verify scaling, monitoring and the ops agent locally
 
-- [ ] Load the saved M4 calibration. Implement the scale-out and scale-in windows, sample and health checks, capacity limits and single active transition. Exercise both windows with local measurements.
-- [ ] Use local replica processes to exercise the third-shard start, join, first served request, drain and stop. Check the controller's requested host actions locally. Verify that a short spike, missing measurements or quorum loss cannot trigger an unsafe transition and that sparse traffic requires fresh counters.
-- [ ] Reuse health and readiness probes, expose the artifact build revision, and verify the dashboard series for active nodes, shards, ready replicas and migration phases.
-- [ ] Implement and demonstrate the read-only agent using alerts and metrics. Capture its reasoned proposals for scale-up, scale-down, rebalance and hold, including contrasting M4 overload and Host C evidence.
+- [x] Load the saved M4 calibration. Implement the scale-out and scale-in windows, sample and health checks, capacity limits and single active transition. Exercise both windows with recorded and controlled observations.
+- [x] Use local replica processes to exercise the third-shard start, join, first served request, drain and stop. Check the controller's requested host actions locally. Verify that a short spike, missing measurements or quorum loss cannot trigger an unsafe transition and that sparse traffic requires fresh counters.
+- [x] Reuse health and readiness probes, expose the artifact build revision, and verify the dashboard series for active nodes, shards, ready replicas and migration phases.
+- [x] Implement and demonstrate the read-only agent using alerts and metrics. Capture its reasoned proposals for scale-up, scale-down, rebalance and hold, including contrasting M4 overload and Host C evidence. See the [local verification record](../../docs/evidence/m5-local-scaling.md).
 
 ## 4. Prepare delivery and the benchmark offline
 

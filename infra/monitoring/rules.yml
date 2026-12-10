@@ -2,12 +2,14 @@ groups:
   - name: store
     rules:
       - alert: StoreNodeDown
-        expr: up{job="kvstore"} == 0 or up{job="kafka"} == 0 or probe_success{job="kafka"} == 0
+        expr: |
+          ((up{job="kvstore"} == 0) unless on (shard_id) (kvstore_shard_active == 0))
+          or up{job="kafka"} == 0 or probe_success{job="kafka"} == 0
         for: 10s
         annotations:
           summary: 'Unreachable {{ $labels.component }} at {{ $labels.instance }}'
       - alert: StoreReadQuorumUnavailable
-        expr: kvstore_read_quorum_available == 0
+        expr: (kvstore_read_quorum_available == 0) unless on (shard_id) (kvstore_shard_active == 0)
         for: 10s
         annotations:
           summary: 'Read quorum unavailable on {{ $labels.shard_id }}'
@@ -19,7 +21,6 @@ groups:
       - record: kvstore:coordinator_p99_seconds
         expr: histogram_quantile(0.99, sum by (le, shard_id, operation) (rate(kvstore_request_duration_seconds_bucket{component="coordinator",outcome="success",shard_id!=""}[1m])))
       - alert: StoreHighP99
-        # Supply kvstore_latency_alert_threshold_seconds and kvstore_latency_alert_min_requests after calibration.
         expr: |
           kvstore:coordinator_p99_seconds > on (operation) group_left kvstore_latency_alert_threshold_seconds
           and on (operation, shard_id)

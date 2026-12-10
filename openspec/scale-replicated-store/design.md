@@ -31,6 +31,8 @@ Reuse the M4 monitoring host, Alertmanager and dashboard. Expose active and targ
 
 The [ops agent](../../docs/adr/milestone-5/ops-agent-autonomy.md) reads bounded monitoring data and explains its proposal. It has no execution credentials. Existing health handlers identify live processes. Add a build endpoint on the Coordinator and replicated shard processes using the immutable revision supplied by CI. Verify serving eligibility with replica readiness, quorum and generation. The Coordinator's existing readiness response alone cannot establish handoff completion.
 
+The [local scaling instructions](../../infra/monitoring/README.md#local-milestone-5-scaling) use a process supervisor and fixed Prometheus and Alertmanager endpoints. The controller and the read-only agent evaluate the same policy independently. A missing five-second observation, a counter reset or a ring generation change clears the qualifying interval. The local dashboard counts reachable processes and the broker. AWS inventory and delivery verification follow in the final session.
+
 For the defense, capture the [primary M2 baseline workload](../../benchmark/ycsb/results/20261120T001527Z-81647/summary.md) and a load timeline covering ramp, spike, sustained overload and cooling. Use enough distinct keys to exercise the new owner. Match the offered load, workload mix and client placement in a fixed two-shard M5 control. The [M2/M3 comparison](../../benchmark/ycsb/results-comparison/compare-20261205/comparison.md) and [M4 conditions](../../docs/evidence/m4-aws-20261210/benchmark-conditions.md) document which conclusions the earlier runs support.
 
 ## Open questions for verification

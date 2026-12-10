@@ -1,4 +1,4 @@
-"""Write Prometheus file discovery targets for the fixed M3 topology."""
+"""Write Prometheus file discovery targets for M3 or the local M5 inventory."""
 
 import argparse
 import json
@@ -8,7 +8,9 @@ from pathlib import Path
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--aws-hosts", nargs=5, metavar=("COORDINATOR", "A", "B", "C", "KAFKA"))
+    inventory = parser.add_mutually_exclusive_group()
+    inventory.add_argument("--aws-hosts", nargs=5, metavar=("COORDINATOR", "A", "B", "C", "KAFKA"))
+    inventory.add_argument("--local-topology", type=Path)
     args = parser.parse_args()
     local = "host.docker.internal"
     coordinator, host_a, host_b, host_c, kafka = args.aws_hosts or [local] * 5
@@ -21,6 +23,15 @@ def main() -> None:
         (host_c, "shard-2-follower-2", 9182, 9186),
     ]
     targets = [{"targets": [f"{coordinator}:9180"], "labels": {"component": "coordinator"}}]
+    if args.local_topology:
+        topology = json.loads(args.local_topology.read_text())
+        for shard_id, shard_replicas in topology["shards"].items():
+            for spec in shard_replicas:
+                targets.append({"targets": [f"{local}:{spec['port'] + 1100}"], "labels": {
+                    "component": "replica", "shard_id": shard_id,
+                    "replica_id": spec["replica_id"], "role": spec["role"],
+                }})
+        replicas = []
     for host, replica_id, aws_port, local_port in replicas:
         prefix, shard, role, *_ = replica_id.split("-", 3)
         shard_id = f"{prefix}-{shard}"
@@ -31,6 +42,9 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     broker_target = f"http://{kafka}:9183/health" if args.aws_hosts else f"{kafka}:9092"
     broker_module = "broker_health" if args.aws_hosts else "tcp"
+    if args.local_topology:
+        broker_target = f"http://{local}:9190/health"
+        broker_module = "broker_health"
     for filename, groups in {
         "kvstore.json": targets,
         "kafka.json": [{"targets": [broker_target], "labels": {

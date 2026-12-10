@@ -2272,6 +2272,135 @@
           "sort": "desc"
         }
       }
+    },
+    {
+      "id": 60,
+      "title": "Scaling and migration",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 84,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 61,
+      "title": "Active shards and healthy processes",
+      "description": "Number of pending repairs.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 85,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kvstore_shard_active)",
+          "legendFormat": "Serving shards",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum(up{job=\"kvstore\"}) + sum(probe_success{job=\"kafka\"})",
+          "legendFormat": "Reachable processes and broker",
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "sum(kvstore_ready_replicas and on(shard_id) (kvstore_shard_active == 1))",
+          "legendFormat": "Ready serving replicas",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 62,
+      "title": "Migration phase and ring generation",
+      "description": "Number of pending repairs.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "store-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 85,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kvstore_migration_phase",
+          "legendFormat": "{{phase}}",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "kvstore_ring_generation",
+          "legendFormat": "Ring generation",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
 }

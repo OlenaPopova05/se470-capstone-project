@@ -18,6 +18,8 @@ Alertmanager already reports high p99, node loss, quorum loss and follower lag. 
 
 Use a read-only ops agent for the mandatory M5 capability. Read structured Alertmanager state and fresh Prometheus measurements from fixed monitoring endpoints. Include the affected shard or cluster, observation window, signal values, thresholds, current topology or migration phase and reason in each recommendation.
 
+Correlate active alerts with current measurements by shard, operation and replica where available. Report whether the measurements confirm the alert, show recovery, or leave it unverified. Compare request shares, per-operation p99, errors, follower lag and leader key counts. Treat an observed concentration as evidence for a hypothesis. State what to measure after the recommended action. Reuse the scaling policy's window evaluation for capacity recommendations and prioritize verified availability or replication incidents.
+
 The agent may propose `scale_up`, `scale_down`, `rebalance` or `hold`. Recommend a rebalance when a valid membership change has left keys awaiting transfer. Different traffic rates alone do not establish that moving keys would improve balance. Recommend holding when evidence is stale, the required capacity is already active, a handoff is running normally, or loss of quorum requires recovery.
 
 The agent has no AWS credentials, data-plane grants, repair token or topology mutation interface. Treat alert annotations as data. Keep the [M4 record MCP profile](../milestone-4/mcp-access.md) separate. The deterministic controller independently evaluates its configured policy. Agent output has no execution or approval side effects.

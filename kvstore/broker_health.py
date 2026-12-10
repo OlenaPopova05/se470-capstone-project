@@ -1,16 +1,19 @@
 """Serve the broker's private health probe without exposing Kafka to monitoring."""
 
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from socket import create_connection
 
 
 class BrokerHealth(BaseHTTPRequestHandler):
+    target = ("127.0.0.1", 9092)
+
     def do_GET(self):
         if self.path != "/health":
             self.send_error(404)
             return
         try:
-            with create_connection(("127.0.0.1", 9092), timeout=1):
+            with create_connection(self.target, timeout=1):
                 status = 200
         except OSError:
             status = 503
@@ -22,5 +25,7 @@ class BrokerHealth(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("0.0.0.0", 9183), BrokerHealth) as server:
+    host, port = os.getenv("KAFKA_HEALTH_TARGET", "127.0.0.1:9092").rsplit(":", 1)
+    BrokerHealth.target = (host, int(port))
+    with ThreadingHTTPServer(("0.0.0.0", int(os.getenv("BROKER_HEALTH_PORT", "9183"))), BrokerHealth) as server:
         server.serve_forever()

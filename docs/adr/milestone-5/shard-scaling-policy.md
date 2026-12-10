@@ -16,7 +16,7 @@ M4 measures successful Coordinator requests by operation and logical shard. Heal
 
 ## Decision
 
-Use a deterministic controller with two allowed serving configurations, two or three logical shards. Use the existing Prometheus evaluation cadence of five seconds. Load the measured M4 threshold rules from the [AWS session](../../evidence/m4-aws-20261210/latency-thresholds.yml). The repository's default rule file starts empty.
+Use a deterministic controller with two allowed serving configurations, two or three logical shards. Use the existing Prometheus evaluation cadence of five seconds. The default rule file contains the measured M4 calibration from the [AWS session](../../evidence/m4-aws-20261210/latency-thresholds.yml).
 
 | Transition | Policy |
 | --- | --- |

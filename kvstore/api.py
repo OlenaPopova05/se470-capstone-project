@@ -24,6 +24,10 @@ class CoordinatorMetrics:
 
     def collect(self):
         service = self.coordinator
+        status = service.rebalancer.status()
+        active = set(status["active"])
+        change = status["change"]
+        target = set(change["target"]) if change else active
         inventory = {
             "expected_replicas": GaugeMetricFamily("kvstore_expected_replicas", "Configured replicas", labels=["shard_id"]),
             "ready_replicas": GaugeMetricFamily("kvstore_ready_replicas", "Ready replicas", labels=["shard_id"]),
@@ -37,6 +41,20 @@ class CoordinatorMetrics:
             inventory["read_quorum_available"].add_metric([shard_id], int(len(ready) >= service.read_quorum))
             inventory["leader_ready"].add_metric([shard_id], int(service.topology.leader(shard_id).replica_id in ready))
         yield from inventory.values()
+        membership = GaugeMetricFamily("kvstore_shard_active", "Committed shard membership", labels=["shard_id"])
+        planned = GaugeMetricFamily("kvstore_shard_target", "Target shard membership", labels=["shard_id"])
+        for shard in service.topology.shards:
+            membership.add_metric([shard], int(shard in active))
+            planned.add_metric([shard], int(shard in target))
+        yield membership
+        yield planned
+        yield GaugeMetricFamily("kvstore_ring_generation", "Committed ring generation", value=status["generation"])
+        phases = GaugeMetricFamily("kvstore_migration_phase", "Current migration phase", labels=["phase"])
+        phase = change["phase"] if change else "idle"
+        if phase == "copy" and not change["progress"] and status["error"]:
+            phase = "waiting"
+        phases.add_metric([phase], 1)
+        yield phases
         if service.repair is not None:
             snapshot = service.repair.snapshot()
             depth = snapshot.pop("queue_depth")
@@ -74,6 +92,14 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     configure_logging()
     if service.topology is not None:
         metrics.registry.register(CoordinatorMetrics(service))
+        for shard in (*service.topology.shards, ""):
+            for operation in ("READ", "CREATE", "EXISTS", "DELETE"):
+                for outcome in ("success", "error", "rejected"):
+                    metrics.requests.labels(shard, operation, outcome)
+        for shard in service.topology.shards:
+            for operation in ("READ", "CREATE"):
+                metrics.duration.labels(shard, operation, "success")
+    revision = os.getenv("ARTIFACT_REVISION", "local")
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -174,6 +200,10 @@ def create_app(coordinator: Coordinator | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "healthy"}
+
+    @app.get("/version")
+    def version() -> dict[str, str]:
+        return {"revision": revision}
 
     @app.get("/ready")
     def ready() -> dict[str, str]:

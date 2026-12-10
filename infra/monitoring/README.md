@@ -14,6 +14,42 @@ docker compose up -d
 
 Open Grafana at `http://127.0.0.1:3000` and change its initial admin password. Prometheus is on loopback port 9090 and Alertmanager on loopback port 9093. The local target inventory uses `host.docker.internal`. Set the Coordinator metrics port to 9180 and each replica metrics port to its application port plus 1100. On Linux, the services must listen on an address reachable from the Docker bridge. A Kafka listener bound only to host loopback may need a bridge-reachable address for the TCP probe.
 
+### Local Milestone 5 scaling
+
+From the repository root, prepare an unused local state directory and set `REPAIR_SHARED_TOKEN` in the Coordinator and controller shells. Set `ARTIFACT_REVISION` to the revision of the local build. Start the existing local Kafka broker and create the three topics.
+
+```bash
+docker compose -f docker-compose.m3.yml up -d broker
+bash scripts/create_m3_topics.sh docker-compose.m3.yml shard-1 shard-2 shard-3
+run_dir="$(mktemp -d)"
+python3 infra/monitoring/write-targets.py "$run_dir/targets" \
+  --local-topology config/m5-topology.local.example.json
+MONITORING_TARGETS_DIR="$run_dir/targets" ALERTMANAGER_CONFIG=./alertmanager.local.yml \
+  M4_RECEIVER_FILE=./alertmanager.local.yml docker compose -f infra/monitoring/compose.yaml up -d
+```
+
+Run the Coordinator with `STORAGE_MODE=replicated`, `COORDINATOR_DB_PATH` pointing into the state directory, `REPLICA_TOPOLOGY_FILE=config/m5-topology.local.example.json`, `METRICS_HOST=0.0.0.0` and `METRICS_PORT=9180`. The local Alertmanager receiver keeps active alerts available through its HTTP API.
+
+Start the existing broker health adapter in a separate local process with `BROKER_HEALTH_PORT=9190 .venv/bin/python -m kvstore.broker_health`. Prometheus probes the adapter from Docker. The adapter checks Kafka through the host's loopback listener on port 9092.
+
+The controller owns the local replica processes and puts their SQLite files and logs in its state directory. Run one controller for the inventory. Supply `--low-requests-per-minute` with a safe measured two-shard request rate for the load mix, expressed per minute. Measure it during a fixed two-shard control using completed READ, CREATE, EXISTS and DELETE outcomes. Start with the same demand mix for the scale-in trial. The controller starts the third replica set after the scale-out decision. It keeps the set running until the Coordinator has completed reverse handoff and cleanup. Stopping the local controller ends its replica processes.
+
+```bash
+.venv/bin/python -m kvstore.local_scaling --state-dir "$run_dir/replicas" \
+  --low-requests-per-minute "$low_requests_per_minute"
+```
+
+In a separate shell, give the read-only agent the same measured budget. It reads the last ten minutes and emits one JSON recommendation.
+
+```bash
+env -u REPAIR_SHARED_TOKEN .venv/bin/python -m kvstore.ops_agent \
+  --low-requests-per-minute "$low_requests_per_minute"
+```
+
+The report includes the problem, likely cause, recommended action, rationale and verification step. It correlates active alert labels against current metrics in the same scope. It compares shard throughput, per-operation request shares and p99, 5xx rates, follower lag and leader key counts. A traffic concentration is reported when the shard sees at least 100 attempts in the trailing minute and its share is at least 1.5 times the equal-share baseline. Missing data appear as null. The report omits key shares during a handoff because leader counts can include copies on both ends.
+
+The scaling dashboard plots serving shards, ready serving replicas, reachable local processes and broker, and migration phase. A full local join changes the reachable process count from 8 to 11. The separate EC2 count belongs to the final AWS test.
+
 ## AWS Academy
 
 Dispatch **Deploy Milestone 3 to AWS Academy** with `enable_m4_monitoring`, an existing `monitoring_key_name` in `us-east-1`, and the operator's IPv4 CIDR. Set the repository secret `M4_RECEIVER_URL` to the Slack Incoming Webhook URL authorized for `#capstone-alerts`. Use the existing temporary Academy credentials and M3 repair-token secret. CI copies the monitoring images and configuration through the existing private artifact bucket. The monitoring host uses the existing `myS3Role` instance profile to read those objects.

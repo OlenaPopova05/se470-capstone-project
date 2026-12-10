@@ -5,3 +5,5 @@ modules:
   broker_health:
     prober: http
     timeout: 2s
+    http:
+      preferred_ip_protocol: ip4

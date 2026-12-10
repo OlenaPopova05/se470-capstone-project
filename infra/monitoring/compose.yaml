@@ -14,7 +14,7 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./rules.yml:/etc/prometheus/rules.yml:ro
       - ./latency-thresholds.yml:/etc/prometheus/latency-thresholds.yml:ro
-      - ./targets:/etc/prometheus/targets:ro
+      - ${MONITORING_TARGETS_DIR:-./targets}:/etc/prometheus/targets:ro
       - prometheus:/prometheus
   alertmanager:
     image: quay.io/prometheus/alertmanager:v0.28.1
@@ -25,7 +25,7 @@ services:
       - --storage.path=/alertmanager
       - --cluster.listen-address=
     volumes:
-      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ${ALERTMANAGER_CONFIG:-./alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
       - ${M4_RECEIVER_FILE:?Set M4_RECEIVER_FILE}:/run/secrets/receiver-url:ro
       - alertmanager:/alertmanager
   blackbox:
